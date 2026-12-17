@@ -887,7 +887,9 @@
   const plCache = {};          // 트랙 id → blob URL
   let plLoading = null;
   function plNow() { return plMode || (bgm.paused ? null : 'bgm'); }
-  function plList() { return ['bgm'].concat(TRACKS.slice().sort((a, b) => a.bpm - b.bpm).map((t) => t.id)); }
+  // 플레이리스트 순서: BPM 순, 단 Lime Light(01 코스)를 Warm Up(02 코스)보다 앞에
+  const PL_KEY = (t) => (t.id === 'limelight' ? 119.5 : t.bpm);
+  function plList() { return ['bgm'].concat(TRACKS.slice().sort((a, b) => PL_KEY(a) - PL_KEY(b)).map((t) => t.id)); }
   function plInfo(id) {
     if (id === 'bgm') return { title: BGM_INFO.name, artist: BGM_INFO.by };
     const t = TRACKS.find((x) => x.id === id);
