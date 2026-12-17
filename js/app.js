@@ -62,6 +62,7 @@
   let course = COURSES[0];
   let run = null;        // 진행 중인 게임 상태
   let result = null;     // 마지막 결과
+  let passPending = false;   // 완주 직후 RAVE로 갈 때만 true → 레이브 패스 화면
 
   /* ---------- 배경 음악(You Know Me): 홈·코스 고르기·RAVE에서 나오고, 본게임(TO)에서만 끈다 ---------- */
   const bgm = $('#bgm');
@@ -112,7 +113,14 @@
     if (id === 'to' && !course) id = 'run';
     if (document.body.dataset.screen === 'to' && id !== 'to') stopRun();
     if (id !== 'rave' && plMode) plStop();
-    if (id === 'rave') { $('#rave').classList.toggle('empty', !result); if (!result) { $('#rave').dataset.venue = ''; delete document.body.dataset.tier; }  renderPlaylist(); }
+    // RAVE 탭은 플레이리스트만. 레이브 패스(결과·입장권)는 코스를 완주한 직후 한 번만 나온다
+    if (id === 'rave') {
+      const pass = passPending; passPending = false;
+      $('#rave').classList.toggle('empty', !pass);
+      $('#rave').classList.toggle('pass', pass);
+      if (!pass) { $('#rave').dataset.venue = ''; delete document.body.dataset.tier; }
+      renderPlaylist();
+    }
     $$('.screen').forEach((s) => s.classList.toggle('active', s.id === id));
     document.body.dataset.screen = id;
     $$('.steps button').forEach((b) => b.setAttribute('aria-current', b.dataset.go === id ? 'step' : 'false'));
@@ -671,7 +679,7 @@
     engine.setTier(0);
     $('.steps [data-go="rave"]').disabled = false;
     toast(`${course.venue.name}`);
-    setTimeout(() => { showResult(); go('rave'); }, 900);
+    setTimeout(() => { showResult(); passPending = true; go('rave'); }, 900);
   }
 
   /* ---------- 3. 결과와 입장권 ---------- */
