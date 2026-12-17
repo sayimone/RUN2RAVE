@@ -482,29 +482,15 @@ h2 { font-size: 30px; line-height: 1.15; font-weight: 900; letter-spacing: -.02e
 .credit-list dt { font-weight: 900; }
 .credit-list + p { margin-top: 12px; }
 
-/* ---------- 시작 모션 (임시: 나중에 따로 만든 모션으로 교체) ---------- */
-.intro { position: absolute; inset: 0; z-index: 60; background: var(--black); color: var(--lime); overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; transition: opacity .4s; }
+/* ---------- 시작 화면: 로고 모션 영상 (16:9, 화면 전체) ---------- */
+.intro { position: fixed; inset: 0; z-index: 1000; background: #060606; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: opacity .5s; }
 .intro.out { opacity: 0; pointer-events: none; }
-.intro-sym { width: 46%; height: auto; overflow: visible; animation: isym 3.6s ease-in-out forwards; }
-.ip { fill: currentColor; opacity: 0; transform-box: fill-box; transform-origin: center; animation: ip .55s cubic-bezier(.2,1.5,.4,1) forwards; }
-.ip1 { --fx: -160px; --fy: -220px; --fr: -40deg; animation-delay: .15s; }
-.ip2 { --fx: 220px;  --fy: -120px; --fr: 35deg;  animation-delay: .35s; }
-.ip3 { --fx: -220px; --fy: 160px;  --fr: 30deg;  animation-delay: .55s; }
-.ip4 { --fx: 180px;  --fy: 240px;  --fr: -25deg; animation-delay: .75s; }
-@keyframes ip { from { opacity: 0; transform: translate(var(--fx), var(--fy)) rotate(var(--fr)) scale(.4); } to { opacity: 1; transform: none; } }
-/* 다 모이면 비트에 맞춰 두 번 쿵쿵, 그리고 위로 작게 */
-@keyframes isym { 0%, 33% { transform: none; } 37% { transform: scale(1.12); } 41% { transform: none; } 45% { transform: scale(1.12); } 49% { transform: none; } 58%, 100% { transform: translateY(-24px) scale(.7); } }
-.intro-word { position: absolute; left: 50%; bottom: 30%; width: 64%; height: auto; color: var(--white); transform: translate(-50%, 30px); opacity: 0; animation: iword .5s cubic-bezier(.2,1.2,.4,1) 2.1s forwards; }
-@keyframes iword { to { opacity: 1; transform: translate(-50%, 0); } }
-.intro-wipe { position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; margin: -20px; border-radius: 50%; background: var(--lime); transform: scale(0); animation: iwipe .6s cubic-bezier(.6,0,.4,1) 2.95s forwards; }
-@keyframes iwipe { to { transform: scale(45); } }
+.intro-video { width: 100%; height: 100%; object-fit: contain; background: #060606; display: block; pointer-events: none; }
 .intro-skip { position: absolute; right: 18px; bottom: calc(18px + env(safe-area-inset-bottom)); font-family: var(--cond); font-weight: 700; font-size: 10px; color: #777; letter-spacing: .08em; padding: 8px; }
 @media (min-width: 700px) { .intro-skip { bottom: 34px; right: 28px; } }
-body.intro-on .home-sticker, body.intro-on .home-word { animation: none; }
-.intro ~ .screen.active .home-word { animation: homein .6s cubic-bezier(.2,1.2,.4,1) 3.3s backwards; }
-.intro ~ .screen.active .home-sticker { animation: homestk .7s cubic-bezier(.2,1.4,.4,1) 3.45s backwards; }
+body.intro-on .home-word { opacity: 0; }
+body.home-enter .screen.active .home-word { animation: homein .6s cubic-bezier(.2,1.2,.4,1) .15s backwards; }
 @keyframes homein { from { opacity: 0; transform: translateY(24px); } }
-@keyframes homestk { from { opacity: 0; transform: rotate(-30deg) translateX(40%); } }
 
 /* ---------- 모바일 다듬기 ---------- */
 /* 메뉴바: 화면 색 배경(스크롤 내용과 겹치지 않게), 손가락으로 누르기 좋은 높이, 노치 안전 영역 */
@@ -760,9 +746,13 @@ body[data-screen="rave"] .pl { --accent: var(--hi, var(--lime)); }
 #to .overlay { background: rgba(8,8,8,.92); }
 #to .speed-opts button { border-width: 1px; font-weight: 600; }
 
-/* ---------- 소개: 비핸스 임베드 ---------- */
-.bh-embed { margin-top: 18px !important; }
-.bh-embed .kicker { margin-bottom: 10px; }
-.bh-embed-frame { position: relative; width: 100%; aspect-ratio: 404 / 316; border: 3px solid var(--black); border-radius: 18px; overflow: hidden; background: var(--white); }
-.bh-embed-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
-.bh-embed-link { display: inline-block; margin-top: 10px; font-family: var(--cond); font-weight: 800; font-size: 11px; color: inherit; text-decoration: none; border-bottom: 2px solid currentColor; padding-bottom: 1px; }
+/* ---------- 소개: 비핸스 프로젝트를 세로 스크롤로 ---------- */
+#about.screen { background: #fff; padding: calc(var(--nav-h) + env(safe-area-inset-top)) 0 0; }
+@media (min-width: 700px) { #about.screen { padding-top: calc(var(--nav-h) + 30px); } }
+#about > * { margin-left: 0; margin-right: 0; }
+.bh-feed { display: flex; flex-direction: column; }
+.bh-feed img { display: block; width: 100%; height: auto; background: #f2f2f2; }
+.bh-video { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #191919; }
+.bh-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.bh-foot { padding: 18px 20px calc(24px + env(safe-area-inset-bottom)); font-size: 10px; line-height: 1.6; color: #888; display: flex; flex-direction: column; gap: 4px; }
+.bh-foot a { font-family: var(--cond); font-weight: 800; font-size: 11px; color: var(--black); text-decoration: none; }

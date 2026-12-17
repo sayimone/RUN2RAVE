@@ -24,26 +24,30 @@
     });
   }
   hydrateFigs();
-  // 소개 화면: 코스 10곳과 곡 10개 (데이터에서 바로 채운다)
-  $('#about-courses').innerHTML = COURSES.map((c) => `<button data-about-course="${c.id}" style="--c:${c.color}"><span>${c.level}</span><b>${c.name}</b><small>${c.distanceKm.toFixed(1)}KM · +${c.elevation.gain}M</small><em>${c.venue.name}</em></button>`).join('');
-  $('#about-tracks').innerHTML = TRACKS.slice().sort((a, b) => a.bpm - b.bpm).map((t) => `<li><b>${t.name}</b><span>${t.mood}</span><em>${t.bpm}</em></li>`).join('');
-  $('#about-courses').addEventListener('click', (e) => { const b = e.target.closest('[data-about-course]'); if (b) { selectCourse(b.dataset.aboutCourse); go('run'); } });
   // 코스 사진 미리 불러오기
   setTimeout(() => Object.values(PHOTOS).filter(Boolean).forEach((p) => { const i = new Image(); i.src = p.src; }), 1500);
 
-  /* ---------- 시작 모션 (열 때마다, 탭하거나 SKIP하면 건너뜀) ---------- */
+  /* ---------- 시작 화면: 로고 모션 영상 (열 때마다, 탭하거나 SKIP하면 건너뜀) ---------- */
   (() => {
-    const intro = $('#intro');
+    const intro = $('#intro'), vid = $('#intro-video');
     if (reduceMotion || params.has('screen') || params.has('nointro')) { intro.remove(); return; }   // 열 때마다 (새로고침 포함) 나온다
     document.body.classList.add('intro-on');
+    let guard = null;
     const end = () => {
-      if (!intro.isConnected) return;
+      if (!intro.isConnected || intro.classList.contains('out')) return;
+      clearTimeout(guard);
       intro.classList.add('out');
       document.body.classList.remove('intro-on');
-      setTimeout(() => intro.remove(), 450);
+      document.body.classList.add('home-enter');
+      setTimeout(() => { intro.remove(); document.body.classList.remove('home-enter'); }, 1200);
     };
     intro.addEventListener('pointerdown', (e) => { e.stopPropagation(); end(); });
-    setTimeout(end, 3600);
+    vid.addEventListener('ended', end);
+    vid.addEventListener('error', end);
+    // 자동 재생이 막히거나 영상이 늦게 오면 끝없이 기다리지 않는다
+    const p = vid.play(); if (p) p.catch(() => end());
+    guard = setTimeout(end, 9000);
+    vid.addEventListener('playing', () => { clearTimeout(guard); guard = setTimeout(end, (vid.duration || 5) * 1000 + 1500); }, { once: true });
   })();
 
   /* 데스크톱에서는 폰 프레임이 화면에 들어오도록 축소 */
