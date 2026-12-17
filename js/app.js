@@ -61,7 +61,7 @@
   window.addEventListener('resize', fitDevice);
 
   const engine = new BeatEngine();
-  if (params.has('debug')) window.R2R = { engine };   // 테스트용
+  if (params.has('debug')) window.R2R = { engine, get course() { return course; }, get screen() { return document.body.dataset.screen; } };   // 테스트용
   let course = COURSES[0];
   let run = null;        // 진행 중인 게임 상태
   let result = null;     // 마지막 결과
@@ -117,6 +117,7 @@
     if (id === 'to' && !course) id = 'run';
     if (document.body.dataset.screen === 'to' && id !== 'to') stopRun();
     if (id !== 'rave' && engine.song) engine.stopSong();
+    if (id !== 'rave') delete document.body.dataset.tier;   // 레이브 패스의 난이도 색은 그 화면에서만
     if (id !== 'rave' && plMode) plStop();
     // RAVE 탭은 플레이리스트만. 레이브 패스(결과·입장권)는 코스를 완주한 직후 한 번만 나온다
     if (id === 'rave') {
@@ -325,8 +326,10 @@
       <p class="panel-nums"><span><b>${course.distanceKm.toFixed(1)}</b>KM</span><span><b>+${course.elevation.gain}</b>M</span><span><b>${pace(baseKmh(course, m.bpm))}</b>/KM</span></p>
       <button class="music-row" id="music-open" aria-label="음악 고르기"><span class="eq"><i></i><i></i><i></i></span><b>${m.track.name}</b><span>${m.bpm} BPM ›</span></button>
       <button class="btn big" data-go="to">출발 →</button>`;
-    $$('[data-pick]').forEach((b) => b.addEventListener('click', () => selectCourse(b.dataset.pick)));
-    $$('[data-tier]').forEach((b) => b.addEventListener('click', () => selectCourse(COURSES.find((c) => c.tier === b.dataset.tier).id)));
+    // 패널 안의 버튼만 (body·HUD에도 data-tier가 있어서 문서 전체로 찾으면 아무 데나 눌러도 코스가 되돌아가던 문제)
+    const panel = $('#course-panel');
+    panel.querySelectorAll('[data-pick]').forEach((b) => b.addEventListener('click', () => selectCourse(b.dataset.pick)));
+    panel.querySelectorAll('[data-tier]').forEach((b) => b.addEventListener('click', () => selectCourse(COURSES.find((c) => c.tier === b.dataset.tier).id)));
     $('#music-open').addEventListener('click', openSheet);
   }
 
