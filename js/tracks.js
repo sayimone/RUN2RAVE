@@ -31,7 +31,7 @@ const SUGAR_HOOK = cat(
 const TRACKS = [
   /* ---- 쉬움: 딥·멜로딕·미니멀. 스윙 있는 그루브 ---- */
   {
-    id: 'warmup', name: 'Warm Up', bpm: 120, mood: 'DEEP HOUSE', root: 33,   // A 마이너 — Am9 ↔ Fmaj9
+    id: 'warmup', name: 'Warm Up', bpm: 120, mood: 'DEEP RUN', root: 33,   // A 마이너 — Am9 ↔ Fmaj9
     swing: 0.1, pump: 0.45,
     kick: 'x...x...x...x...', kickType: 'dusty',
     prog: { len: 4, roots: [0, -4], chords: [[0, 3, 7, 10, 14], [0, 4, 7, 11, 14]] },
@@ -47,16 +47,19 @@ const TRACKS = [
         notes: cat([0, _, _, _, _, _, 0, _, _, _, 0, _, _, _, _, _], [0, _, _, _, _, _, 0, _, _, _, _, _, 7, _, 10, _]) },
       { kind: 'stab', wave: 'ep', vol: 0.09, p: '......x.......x.' + '...x......x...x.', len: 3, enter: 2 },   // 로즈 코드
       { kind: 'pad', wave: 'strings', vol: 0.05, tier: 1 },
-      { kind: 'lead', wave: 'pluck', vol: 0.05, tier: 2, cut: [700, 2600],
+      { kind: 'lead', wave: 'pluck', vol: 0.05, tier: 1, cut: [700, 2600],
         notes: cat([12, _, _, _, _, _, 19, _, _, _, _, 15, _, _, _, _], [_, _, 17, _, _, _, _, _, 15, _, _, _, 12, _, _, _],
                    [12, _, _, _, _, _, 19, _, _, _, _, 22, _, _, _, _], [_, _, 19, _, _, 17, _, _, 15, _, _, _, _, _, _, _]) },
       { kind: 'lead', wave: 'ep', vol: 0.09, sec: ['break'],
         notes: cat([12, _, _, 15, _, _, 19, _, _, _, 17, _, 15, _, _, _], [14, _, _, _, _, _, 12, _, _, _, _, _, _, _, _, _],
-                   [15, _, _, 19, _, _, 22, _, _, _, 19, _, 17, _, _, _], [19, _, _, _, _, _, _, _, 24, _, _, _, _, _, _, _]) }
+                   [15, _, _, 19, _, _, 22, _, _, _, 19, _, 17, _, _, _], [19, _, _, _, _, _, _, _, 24, _, _, _, _, _, _, _]) },
+      { kind: 'stab', vol: 0.9, p: '...x......x.....' + '...x.........x..', len: 1, enter: 3, cut: [380, 1900] },   // 덥 코드: 딜레이로 길게 번진다
+      { kind: 'stab', wave: 'vox', vol: 0.05, tier: 1, p: '................' + '..........x.....', len: 1 },         // 'hey'
+      { kind: 'arp', wave: 'ep', vol: 0.04, tier: 2, oct: 12, deg: [0, _, _, 2, _, _, 1, _, _, 3, _, _, 2, _, _, _] }
     ]
   },
   {
-    id: 'limelight', name: 'Lime Light', bpm: 122, mood: 'MELODIC', root: 38,   // D 마이너 — Dm · Bb · F · C
+    id: 'limelight', name: 'Lime Light', bpm: 122, mood: 'MELODIC TECHNO', root: 38,   // D 마이너 — Dm · Bb · F · C
     gain: 0.92, swing: 0.04, pump: 0.55,
     kick: 'x...x...x...x...', kickType: 'deep',
     prog: { len: 2, roots: [0, -4, 3, -2], chords: [[0, 3, 7, 10], [0, 4, 7, 11], [0, 4, 7, 9], [0, 4, 7, 10]] },
@@ -72,19 +75,21 @@ const TRACKS = [
         deg: [0, _, 2, 1, _, 3, _, 2, 0, _, 2, 1, _, 4, _, 3] },
       { kind: 'pad', wave: 'strings', vol: 0.05, tier: 1 },
       { kind: 'stab', wave: 'vox', vol: 0.05, tier: 1, p: '..........x..x..' + '...x............', len: 2 },   // '아·오' 보컬 찹
-      { kind: 'lead', tier: 2, wave: 'saw', vol: 0.045, legato: true, cut: [900, 3200],
+      { kind: 'lead', tier: 1, wave: 'saw', vol: 0.042, legato: true, cut: [900, 3200],
         notes: cat([7, _, _, _, _, _, 5, _, 3, _, _, _, 2, _, _, _], [0, _, _, _, _, _, _, _, _, _, 2, _, 3, _, _, _],
                    [5, _, _, _, _, _, 3, _, 0, _, _, _, -2, _, _, _], [-4, _, _, _, _, _, _, _, _, _, -2, _, 0, _, _, _],
                    [3, _, _, _, _, _, 7, _, _, _, _, _, 5, _, 3, _], [0, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                    [-2, _, _, _, _, _, 2, _, _, _, 5, _, _, _, 3, _], [2, _, _, _, _, _, _, _, -2, _, 0, _, 2, _, _, _]) },
       { kind: 'stab', wave: 'ep', vol: 0.08, sec: ['break'], p: 'x.......' + '..x.....', len: 6 },
       { kind: 'lead', wave: 'saw', vol: 0.04, sec: ['break'], legato: true, cut: [700, 2200],
-        notes: cat([7, _, _, _, 5, _, _, _, 3, _, _, _, 2, _, _, _], [0, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _]) }
+        notes: cat([7, _, _, _, 5, _, _, _, 3, _, _, _, 2, _, _, _], [0, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _]) },
+      { kind: 'pad', wave: 'choir', vol: 0.05, tier: 2 },
+      { kind: 'riser', every: 16 }
     ]
   },
   {
-    id: 'riverside', name: 'Riverside', bpm: 124, mood: 'MINIMAL', root: 36,   // C 마이너 — 거의 한 코드, 리듬으로 움직인다
-    swing: 0.12, pump: 0.35,
+    id: 'riverside', name: 'Riverside', bpm: 124, mood: 'MINIMAL · ITAEWON', root: 36,   // C 마이너 — 거의 한 코드, 리듬으로 움직인다
+    gain: 1.35, swing: 0.12, pump: 0.35,
     kick: R('x...x...x...x...', 3) + 'x...x...x...x.x.', kickType: 'tight',
     prog: { len: 4, roots: [0, 0, 0, -2], chords: [[0, 3, 7, 10]] },
     kit: {
@@ -102,13 +107,15 @@ const TRACKS = [
         notes: [12, _, _, 15, _, 19, _, _, _, _, 15, _, _, _, _, _, _, _, 22, _, 19, _, _, _] },
       { kind: 'stab', wave: 'ep', vol: 0.07, tier: 1, p: '......x.........' + '...........x....', len: 2 },
       { kind: 'arp', tier: 2, wave: 'ep', vol: 0.05, deg: [0, _, 2, _, 1, _, 3] },
-      { kind: 'pad', wave: 'choir', vol: 0.05, sec: ['break'] }
+      { kind: 'pad', wave: 'choir', vol: 0.05, sec: ['break'] },
+      { kind: 'blip', enter: 3, vol: 0.1, notes: cat([24, _, _, _, _, _, 27, _, _, _, 24, _, _, 31, _, _], [_, _, _, _, 22, _, _, _, _, _, _, _, 19, _, _, _]) },
+      { kind: 'stab', wave: 'vox', vol: 0.045, tier: 1, p: '.......x........' + '..............x.', len: 1 }
     ]
   },
   /* Cakeshop 플레이리스트 계열 ①: UK 개러지 2스텝. 깊은 스윙, 오르간 스탭, 잘게 자른 보컬 */
   {
     id: 'frosting', name: 'Frosting', bpm: 126, mood: 'UKG · CAKESHOP', root: 36,   // C 마이너 — Cm9 · Abmaj7 · Bb6 · Gm7
-    gain: 1.25, swing: 0.17, pump: 0.35,
+    gain: 1.45, swing: 0.17, pump: 0.35,
     kick: 'x.........x.....' + 'x.........x..x..', kickType: 'garage',          // 2스텝: 1박과 3박 뒤에 킥, 둘째 마디는 한 번 더 튕긴다
     prog: { len: 2, roots: [0, -4, -2, -5], chords: [[0, 3, 7, 10, 14], [0, 4, 7, 11], [0, 4, 7, 9], [0, 3, 7, 10]] },
     kit: {
@@ -133,7 +140,7 @@ const TRACKS = [
   },
   /* ---- 보통: 피크 타임. 몰아치는 베이스와 퍼커션 ---- */
   {
-    id: 'nightbus', name: 'Night Bus', bpm: 128, mood: 'DUB TECHNO', root: 31,   // G 마이너 — 덥 코드 Gm9 ↔ Fm9
+    id: 'nightbus', name: 'Night Bus', bpm: 128, mood: 'DUB TECHNO · 3AM', root: 31,   // G 마이너 — 덥 코드 Gm9 ↔ Fm9
     gain: 0.92, swing: 0.06, pump: 0.55,
     kick: 'x...x...x...x...', kickType: 'muffled',
     prog: { len: 4, roots: [0, -2], chords: [[0, 3, 7, 10, 14]] },
@@ -149,15 +156,17 @@ const TRACKS = [
         notes: cat([_, 0, 0, _, _, 0, 0, _, _, 0, 0, _, _, 0, 0, _], [_, 0, 0, _, _, 0, 0, _, _, 0, 0, _, 7, _, 10, _]) },
       { kind: 'stab', p: '...x.....x....x.' + '...x.....x......', len: 1, enter: 2, cut: [350, 2600] },   // 덥 코드
       { kind: 'pad', wave: 'choir', vol: 0.05, tier: 1 },
-      { kind: 'lead', tier: 2, wave: 'reed', vol: 0.04, len: 3,                                          // 멜로디카 + 딜레이
+      { kind: 'lead', tier: 1, wave: 'reed', vol: 0.045, len: 3,                                          // 멜로디카 + 딜레이
         notes: cat([_, _, _, _, _, _, 7, _, _, _, 10, _, _, _, _, _], [_, _, _, _, _, _, 12, _, _, _, 10, _, 7, _, _, _]) },
       { kind: 'lead', wave: 'reed', vol: 0.04, sec: ['break'], legato: true,
         notes: cat([7, _, _, _, _, _, 10, _, _, _, 12, _, _, _, _, _], [14, _, _, _, _, _, 12, _, 10, _, _, _, 7, _, _, _],
-                   [5, _, _, _, _, _, 7, _, _, _, 10, _, _, _, _, _], [7, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _]) }
+                   [5, _, _, _, _, _, 7, _, _, _, 10, _, _, _, _, _], [7, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _]) },
+      { kind: 'stab', wave: 'vox', vol: 0.045, tier: 2, p: '......x.........' + '......x...x.....', len: 2 },
+      { kind: 'blip', enter: 4, vol: 0.06, notes: cat([_, _, _, _, _, _, _, _, _, _, _, _, 19, _, _, _], [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _]) }
     ]
   },
   {
-    id: 'pulse', name: 'Pulse', bpm: 130, mood: 'PEAK TIME', root: 33,   // A 마이너 — Am · G · F · E
+    id: 'pulse', name: 'Pulse', bpm: 130, mood: 'PEAK TIME · ITAEWON', root: 33,   // A 마이너 — Am · G · F · E
     swing: 0, pump: 0.6,
     kick: 'x...x...x...x...', kickType: 'punch',
     prog: { len: 2, roots: [0, -2, -4, -5], chords: [[0, 3, 7], [0, 4, 7], [0, 4, 7], [0, 4, 7, 10]] },
@@ -178,11 +187,14 @@ const TRACKS = [
         deg: [3, _, _, 2, _, _, 3, _, _, 2, _, _, 1, _, 0, _] },
       { kind: 'stab', wave: 'vox', vol: 0.05, tier: 2, p: '................' + '..........x.x...', len: 1 },
       { kind: 'lead', wave: 'saw', vol: 0.04, sec: ['break'], legato: true, cut: [800, 2600],
-        notes: cat([12, _, _, 15, _, _, 19, _, _, _, _, _, 17, _, _, _], [14, _, _, _, _, _, 12, _, _, _, _, _, 11, _, _, _]) }
+        notes: cat([12, _, _, 15, _, _, 19, _, _, _, _, _, 17, _, _, _], [14, _, _, _, _, _, 12, _, _, _, _, _, 11, _, _, _]) },
+      { kind: 'lead', wave: 'vox', vol: 0.07, tier: 1,
+        notes: cat([12, _, 12, _, 15, _, 12, _, _, _, 10, _, 12, _, _, _], [_, _, _, _, _, _, _, _, 7, _, _, _, 10, _, _, _]) },
+      { kind: 'riser', every: 8 }
     ]
   },
   {
-    id: 'acidrun', name: 'Acid Run', bpm: 132, mood: 'ACID', root: 36,   // C 마이너 — 4마디마다 Eb으로 올라간다
+    id: 'acidrun', name: 'Acid Run', bpm: 132, mood: 'ACID · WAREHOUSE', root: 36,   // C 마이너 — 4마디마다 Eb으로 올라간다
     swing: 0.06, pump: 0.4,
     kick: R('x...x...x...x...', 3) + 'x...x...x...x.x.', kickType: 'nine',
     prog: { len: 4, roots: [0, 3], chords: [[0, 3, 7, 10]] },
@@ -202,11 +214,13 @@ const TRACKS = [
       { kind: 'hoover', tier: 2, p: 'x...............' + '................', len: 8 },
       { kind: 'pad', wave: 'strings', vol: 0.05, sec: ['break'] },
       { kind: 'lead', wave: 'ep', vol: 0.08, sec: ['break'],
-        notes: cat([12, _, _, 15, _, _, 19, _, 22, _, _, _, 19, _, _, _], [15, _, _, _, _, _, 12, _, _, _, 10, _, 12, _, _, _]) }
+        notes: cat([12, _, _, 15, _, _, 19, _, 22, _, _, _, 19, _, _, _], [15, _, _, _, _, _, 12, _, _, _, 10, _, 12, _, _, _]) },
+      { kind: 'stab', wave: 'vox', vol: 0.05, tier: 1, p: 'x...............' + '........x.......', len: 1 },
+      { kind: 'hoover', tier: 2, p: 'x...............' + '................', len: 6 }
     ]
   },
   {
-    id: 'uphill', name: 'Uphill', bpm: 134, mood: 'HYPNOTIC', root: 33,   // A 마이너 ↔ G 마이너, 8마디씩
+    id: 'uphill', name: 'Uphill', bpm: 134, mood: 'TRIBAL HYPNOTIC', root: 33,   // A 마이너 ↔ G 마이너, 8마디씩
     swing: 0.03, pump: 0.45,
     kick: 'x...x...x...x...', kickType: 'hard',
     prog: { len: 8, roots: [0, -2], chords: [[0, 3, 7, 10]] },
@@ -220,9 +234,11 @@ const TRACKS = [
     layers: [
       { kind: 'arp', wave: 'saw', vol: 0.035, cut: [300, 3200], deg: [0, 2, 1] },     // 3음을 16분으로 → 3:4로 도는 최면
       { kind: 'bass', type: 'sub', len: 4, enter: 1, notes: [0, _, _, _, _, _, _, _, _, _, 0, _, _, _, _, _] },
-      { kind: 'pad', wave: 'choir', vol: 0.05, tier: 1 },
+      { kind: 'pad', wave: 'choir', vol: 0.045, enter: 4 },
       { kind: 'arp', tier: 2, wave: 'pluck', vol: 0.035, oct: 12, deg: [4, _, 3, _, 5] },
-      { kind: 'lead', wave: 'ep', vol: 0.09, sec: ['break'], notes: [12, _, 15, _, 19, _, 15, _, 12, _, 10, _, 7, _, _, _] }
+      { kind: 'lead', wave: 'ep', vol: 0.09, sec: ['break'], notes: [12, _, 15, _, 19, _, 15, _, 12, _, 10, _, 7, _, _, _] },
+      { kind: 'lead', wave: 'vox', vol: 0.06, tier: 1, notes: cat([12, _, _, _, _, _, 15, _, _, _, _, _, 12, _, 10, _], [12, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _]) },
+      { kind: 'pad', wave: 'strings', vol: 0.05, tier: 2 }
     ]
   },
   /* Cakeshop 플레이리스트 계열 ②: 일렉트로 브레이크. 쪼개진 킥에 808 붐과 808 클랩, 레이저 같은 블립 */
@@ -272,13 +288,14 @@ const TRACKS = [
       { kind: 'arp', enter: 2, wave: 'saw', vol: 0.034, oct: 12, cut: [350, 3800],          // 한 마디 최면 리프, 필터가 드롭 따라 열린다
         deg: [0, _, 2, 0, _, 3, 0, _, 2, 0, _, 4, 0, _, 3, _] },
       { kind: 'pad', wave: 'choir', vol: 0.055, tier: 1 },
-      { kind: 'lead', tier: 2, wave: 'super', vol: 0.038, legato: true, cut: [1200, 4200],
+      { kind: 'lead', tier: 1, wave: 'super', vol: 0.034, legato: true, cut: [1200, 4200],
         notes: cat([19, _, _, _, _, _, _, _, _, _, 17, _, 15, _, _, _], [15, _, _, _, _, _, _, _, _, _, _, _, 17, _, _, _],
                    [15, _, _, _, _, _, _, _, 12, _, _, _, _, _, _, _], [14, _, _, _, _, _, _, _, 17, _, _, _, _, _, _, _]) },
       { kind: 'pad', wave: 'strings', vol: 0.06, sec: ['break'] },
       { kind: 'lead', wave: 'saw', vol: 0.04, sec: ['break'], legato: true, cut: [700, 2400],
         notes: cat([19, _, _, _, _, _, _, _, _, _, 17, _, 15, _, _, _], [15, _, _, _, _, _, _, _, _, _, _, _, 17, _, _, _],
-                   [15, _, _, _, _, _, _, _, 12, _, _, _, _, _, _, _], [14, _, _, _, _, _, _, _, 17, _, _, _, _, _, _, _]) }
+                   [15, _, _, _, _, _, _, _, 12, _, _, _, _, _, _, _], [14, _, _, _, _, _, _, _, 17, _, _, _, _, _, _, _]) },
+      { kind: 'stab', wave: 'vox', vol: 0.05, tier: 2, p: '..x.............' + '..x.......x.....', len: 1 }
     ]
   },
   {
@@ -305,7 +322,9 @@ const TRACKS = [
         deg: [2, _, 2, 1, _, 2, _, 0, 2, _, 2, 1, _, 3, _, 2] },
       { kind: 'pad', wave: 'strings', vol: 0.06, sec: ['break'] },
       { kind: 'lead', wave: 'saw', vol: 0.04, sec: ['break'], legato: true, cut: [700, 2400],
-        notes: cat([12, _, _, _, _, _, 15, _, _, _, 14, _, 12, _, _, _], [10, _, _, _, _, _, _, _, 7, _, _, _, _, _, _, _]) }
+        notes: cat([12, _, _, _, _, _, 15, _, _, _, 14, _, 12, _, _, _], [10, _, _, _, _, _, _, _, 7, _, _, _, _, _, _, _]) },
+      { kind: 'hoover', tier: 2, p: 'x...............' + '........x.......', len: 4 },
+      { kind: 'pad', wave: 'choir', vol: 0.05, tier: 2 }
     ]
   },
   {
@@ -327,7 +346,7 @@ const TRACKS = [
       { kind: 'stab', enter: 2, p: '..x...x...x...x.', len: 1, cut: [700, 4500] },          // 뒷박 트랜스 코드
       { kind: 'arp', tier: 1, wave: 'pluck', vol: 0.034, cut: [700, 4200],
         deg: [0, 1, 2, 3, 2, 1, 0, 1, 2, 3, 4, 3, 2, 1, 2, 3] },
-      { kind: 'lead', tier: 2, wave: 'super', vol: 0.04, legato: true, cut: [1400, 5000],
+      { kind: 'lead', tier: 1, wave: 'super', vol: 0.036, legato: true, cut: [1400, 5000],
         notes: cat([19, _, _, 17, _, _, 15, _, _, 14, _, _, 15, _, _, _], [12, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                    [17, _, _, 15, _, _, 14, _, _, 12, _, _, 14, _, _, _], [10, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                    [15, _, _, 14, _, _, 12, _, _, 10, _, _, 12, _, _, _], [7, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
@@ -336,7 +355,9 @@ const TRACKS = [
       { kind: 'pad', wave: 'strings', vol: 0.06, sec: ['break'] },
       { kind: 'lead', wave: 'saw', vol: 0.035, sec: ['break'], legato: true, cut: [700, 2400],
         notes: cat([19, _, _, 17, _, _, 15, _, _, 14, _, _, 15, _, _, _], [12, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
-                   [17, _, _, 15, _, _, 14, _, _, 12, _, _, 14, _, _, _], [10, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _]) }
+                   [17, _, _, 15, _, _, 14, _, _, 12, _, _, 14, _, _, _], [10, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _]) },
+      { kind: 'stab', wave: 'vox', vol: 0.05, tier: 2, p: '......x.......x.', len: 1 },
+      { kind: 'hoover', tier: 2, p: 'x...............' + '................' + '................' + '........x.......', len: 6 }
     ]
   },
   /* 팝 테크노: 밝은 장조(I–V–vi–IV), 뒷박 베이스, 따라 부르기 좋은 보컬 찹 훅. FEVER에서 슈퍼소 리드가 훅을 겹친다 */

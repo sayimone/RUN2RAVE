@@ -334,19 +334,25 @@
   const M_PER_PX = 0.5;     // 지도 1px = 0.5m (러너 높이 기준)
   const NOTE_GAP = 42;      // 노트 사이 간격(m) = 한 박
   const NOTE_LOOK = 6;      // 몇 박 앞까지 보여 줄지
-  const TILT = 54;          // 바닥 기울기(도)
+  const RUN_Y = 0.68;       // 러너(공) 위치: 화면 높이의 68%
   let map = null;
   function setupMap() {
     const r = Route.make(course.route);
     const u = M_PER_PX;
-    map = { r, face: -1, ang: null, ...Route.draw($('#map-view'), $('#mini'), r, course, u) };
+    // 지도는 진행 방향으로 돌기 때문에, 러너(화면 68% 지점)를 중심으로 화면 모서리까지 덮는 정사각형으로 깐다
+    const W = stage.clientWidth, H = stage.clientHeight, S = Math.ceil(2 * Math.hypot(W / 2, H * RUN_Y) + 8), mv0 = $('#map-view');
+    Object.assign(mv0.style, { width: S + 'px', height: S + 'px', left: (W / 2 - S / 2) + 'px', top: (H * RUN_Y - S / 2) + 'px' });
+    map = { r, face: -1, ang: null, ...Route.draw(mv0, $('#mini'), r, course, u) };
+    // 글자(장소 이름·시설 아이콘)는 지도가 돌아도 늘 똑바로 서 있게 따로 반대로 돌린다
+    map.labels = [...mv0.querySelectorAll('text')].filter((el) => !el.closest('.poi')).map((el) => ({ el, x: +el.getAttribute('x'), y: +el.getAttribute('y') }));
+    map.pois = [...mv0.querySelectorAll('.poi')].map((el) => ({ el, base: el.getAttribute('transform') }));
     // 노트 그리기용: 홀드 막대(경로를 대시로 잘라 쓴다) + 탭 노트 원
     const NS = 'http://www.w3.org/2000/svg', g = document.createElementNS(NS, 'g');
     g.setAttribute('class', 'notes');
     map.cam.appendChild(g);
     const mk = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); g.appendChild(e); return e; };
-    map.holds = Array.from({ length: 3 }, () => mk('path', { d: r.d, class: 'note-hold', 'stroke-width': 9, style: 'display:none' }));
-    map.taps = Array.from({ length: NOTE_LOOK + 3 }, () => mk('circle', { r: 5.5, class: 'note-tap', 'stroke-width': 0, style: 'display:none' }));
+    map.holds = Array.from({ length: 3 }, () => mk('path', { d: r.d, class: 'note-hold', 'stroke-width': 20, style: 'display:none' }));
+    map.taps = Array.from({ length: NOTE_LOOK + 3 }, () => mk('circle', { r: 10, class: 'note-tap', 'stroke-width': 2.4, style: 'display:none' }));
     drawMap(0);
   }
   function drawMap(f) {
@@ -362,7 +368,13 @@
     if (map.ang === null) map.ang = want;
     let d = want - map.ang; d = Math.atan2(Math.sin(d), Math.cos(d));
     map.ang += d * 0.12;
-    mv.style.transform = `rotateX(${TILT}deg) rotateZ(${(-map.ang).toFixed(4)}rad)`;
+    mv.style.transform = `rotate(${(-map.ang).toFixed(4)}rad)`;
+    const deg = map.ang * 180 / Math.PI;
+    if (Math.abs(deg - (map.labelDeg ?? 999)) > 0.4) {
+      map.labelDeg = deg;
+      for (const L of map.labels) L.el.setAttribute('transform', `rotate(${deg.toFixed(1)} ${L.x} ${L.y})`);
+      for (const P of map.pois) P.el.setAttribute('transform', `${P.base} rotate(${deg.toFixed(1)})`);
+    }
     map.face = 1;
   }
   /* 길 위의 노트: 앞으로 칠 박들을 길을 따라 놓는다. 친 노트는 지우고, 놓친 노트는 러너 뒤로 흘러가며 흐려진다 */
@@ -673,6 +685,7 @@
     const phase = ((at - engine.startTime) / engine.interval) % 1;
     const hop = reduceMotion || run.hold ? 0 : Math.abs(Math.sin(phase * Math.PI)) * 10;
     $('#runner').style.transform = `translate(-50%, calc(-50% - ${hop}px)) scaleX(${map.face})`;
+    $('#ball').style.setProperty('--hop', (hop / 10).toFixed(3));   // 박마다 통통 튀는 공 (0~1)
 
     if (run.km >= course.distanceKm) return finish(totalAcc || 0);
     requestAnimationFrame(loop);

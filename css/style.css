@@ -942,3 +942,63 @@ body[data-screen="rave"] .pl { --accent: var(--hi, var(--lime)); }
 #to #start-btn:active { background: color-mix(in srgb, var(--accent) 20%, transparent) !important; }
 #to .howto-tip { margin-top: 26px; font-size: 10px; font-weight: 400; letter-spacing: .08em; color: rgba(255,255,255,.4); }
 @media (prefers-reduced-motion: reduce) { .fx-ring { display: none; } #to .judge.show { animation: none; opacity: 1; } }
+
+/* ==========================================================================
+   본게임(TO) v5 — 위에서 내려다본 평면 지도(진행 방향으로 돈다) + 빛나는 공이 원형 패드를 박자마다 건너뛴다
+   글씨는 브랜드 서체 그대로(Unbounded 굵게 · 국문 Pretendard/Noto 굵게). 장소·시설 이름은 다시 보여 주고 늘 똑바로 선다
+   ========================================================================== */
+#to .world { perspective: none; -webkit-mask-image: linear-gradient(transparent 4%, #000 26%); mask-image: linear-gradient(transparent 4%, #000 26%); }
+#to .map-view { width: auto; height: auto; transform-origin: 50% 50%; }
+#to .stage::before { inset: 0 0 72% 0; }
+/* 정보 다시 보이기: 출발·체크포인트·베뉴 이름, 시설 아이콘과 이름, 미니맵 */
+#to .mk-label, #to .poi-l, #to .poi-g { display: inline; }
+#to .poi { display: inline; opacity: .9; }
+#to .mk-label { fill: rgba(255,255,255,.85); stroke: rgba(18,15,36,.85); font-family: var(--sans); font-weight: 700; }
+#to .poi-l { fill: rgba(255,255,255,.7); stroke: rgba(18,15,36,.85); font-size: 11px; font-weight: 700; opacity: 1; }
+#to .poi-blue circle { fill: var(--blue) !important; } #to .poi-white circle { fill: #fff !important; } #to .poi-lime circle { fill: var(--lime) !important; }
+#to .poi circle { stroke: rgba(18,15,36,.9) !important; }
+#to .mk-start, #to .mk-cp { fill: #fff; }
+#to .mk-venue { fill: var(--accent); filter: drop-shadow(0 0 8px var(--accent)); }
+/* 패드(노트): 둥근 빛나는 패드 — 반투명 키 컬러 면 + 밝은 테두리 */
+.note-tap { fill: color-mix(in srgb, var(--accent) 30%, transparent); stroke: color-mix(in srgb, var(--accent) 60%, #fff); filter: drop-shadow(0 0 6px var(--accent)); }
+.note-tap.hold { fill: color-mix(in srgb, var(--accent) 55%, transparent); stroke: #fff; }
+.note-tap.late { fill: rgba(255,255,255,.06); stroke: rgba(255,255,255,.25); filter: none; }
+.note-hold { stroke: color-mix(in srgb, var(--accent) 35%, transparent); filter: drop-shadow(0 0 6px var(--accent)); }
+/* 판정 자리: 공 아래 겹 테두리 원(납작하지 않게) */
+#to .beat-zone { top: 68%; }
+#to .beat-zone::before { display: none; }
+#to .ring { width: 58px; height: 58px; }
+#to .ring.target { transform: translate(-50%, -50%); border: 2px solid color-mix(in srgb, var(--accent) 55%, #fff); background: color-mix(in srgb, var(--accent) 22%, transparent);
+  box-shadow: 0 0 0 7px rgba(18,15,36,.35), 0 0 0 9px color-mix(in srgb, var(--accent) 40%, transparent), 0 0 26px var(--glow); }
+#to .ring.flash, #to .ring.flash.on { transform: translate(-50%, -50%); }
+@keyframes flash4 { 0% { opacity: .9; transform: translate(-50%, -50%) scale(1); } 100% { opacity: 0; transform: translate(-50%, -50%) scale(1.5); } }
+@keyframes hit4 { 0% { box-shadow: 0 0 0 7px rgba(18,15,36,.35), 0 0 0 9px var(--accent), 0 0 40px var(--accent); } 100% { } }
+#to .hold-ring { width: 84px; height: 84px; transform: translate(-50%, -50%); }
+@keyframes fxring4 { 0% { opacity: 1; transform: scale(.7); } 100% { opacity: 0; transform: scale(1.6); } }
+.fx-ring { width: 58px; height: 58px; margin: -29px; border-width: 2px; }
+#to .runner { display: none; }
+/* 공: 빛나는 흰 구슬. 박마다 통통 튀고 그림자는 바닥에 남는다 */
+#to .ball { position: absolute; left: 50%; top: 68%; width: 0; height: 0; z-index: 5; pointer-events: none; --hop: 0; }
+#to .ball-core { position: absolute; left: -14px; top: -14px; width: 28px; height: 28px; border-radius: 50%;
+  background: radial-gradient(circle at 36% 32%, #fff 0 30%, #f1eefc 55%, #cfc8ea 100%); box-shadow: 0 0 18px rgba(255,255,255,.55), 0 0 30px var(--glow);
+  transform: translateY(calc(var(--hop) * -20px)) scale(calc(1 + var(--hop) * .16)); }
+#to .ball-shadow { position: absolute; left: -12px; top: -5px; width: 24px; height: 10px; border-radius: 50%; background: rgba(10,8,22,.5); filter: blur(2px);
+  transform: scale(calc(1 - var(--hop) * .35)); opacity: calc(.8 - var(--hop) * .4); }
+/* 판정·콤보·HUD 글씨: 브랜드 서체 그대로 굵게 */
+#to .judge { bottom: 40px; font-weight: 800; font-size: 18px; letter-spacing: .04em; text-indent: .04em; }
+#to .judge.perfect, #to .judge.hold { font-size: 20px; }
+#to .cue { bottom: 66px; font-weight: 800; font-size: 12px; letter-spacing: .06em; text-indent: .06em; }
+#to .cue b { font-weight: 800; font-size: 18px; }
+#to .combo b { font-weight: 800; font-size: 44px; letter-spacing: -.02em; }
+#to .combo small { font-weight: 700; font-size: 9px; letter-spacing: .2em; margin-left: .2em; }
+#to .hud-speed span { font-weight: 800; font-size: 34px; letter-spacing: -.02em; }
+#to .hud-speed small { font-weight: 700; font-size: 9px; letter-spacing: .12em; }
+#to .hud-mix b, #to .hud-terrain, #to .hud-mul, #to .toast, #to .prog-km, #to .bpm-ctl span { font-weight: 700; letter-spacing: .1em; }
+#to .bpm-ctl b { font-weight: 800; }
+#to .count { font-weight: 800; letter-spacing: 0; }
+#to .ready-title { font-weight: 900 !important; font-size: 26px !important; letter-spacing: -.01em; }
+#to .ready-title small { font-weight: 800; letter-spacing: .2em; text-indent: .2em; }
+#to .ready-track { font-weight: 700; letter-spacing: 0; }
+#to .speed-opts button { font-weight: 800; letter-spacing: .02em; }
+#to #start-btn { font-weight: 900; letter-spacing: .1em; text-indent: .1em; font-size: 15px; }
+#to .howto-tip { font-weight: 600; letter-spacing: 0; }
