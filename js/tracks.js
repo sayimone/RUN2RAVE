@@ -88,7 +88,7 @@ const TRACKS = [
     ]
   },
   {
-    id: 'riverside', name: 'Riverside', bpm: 124, mood: 'MINIMAL · ITAEWON', root: 36,   // C 마이너 — 거의 한 코드, 리듬으로 움직인다
+    id: 'riverside', name: 'Riverside', bpm: 124, mood: 'MINIMAL', root: 36,   // C 마이너 — 거의 한 코드, 리듬으로 움직인다
     gain: 1.35, swing: 0.12, pump: 0.35,
     kick: R('x...x...x...x...', 3) + 'x...x...x...x.x.', kickType: 'tight',
     prog: { len: 4, roots: [0, 0, 0, -2], chords: [[0, 3, 7, 10]] },
@@ -112,9 +112,9 @@ const TRACKS = [
       { kind: 'stab', wave: 'vox', vol: 0.045, tier: 1, p: '.......x........' + '..............x.', len: 1 }
     ]
   },
-  /* Cakeshop 플레이리스트 계열 ①: UK 개러지 2스텝. 깊은 스윙, 오르간 스탭, 잘게 자른 보컬 */
+  /* 클럽 플레이리스트 계열 ①: UK 개러지 2스텝. 깊은 스윙, 오르간 스탭, 잘게 자른 보컬 */
   {
-    id: 'frosting', name: 'Frosting', bpm: 126, mood: 'UKG · CAKESHOP', root: 36,   // C 마이너 — Cm9 · Abmaj7 · Bb6 · Gm7
+    id: 'frosting', name: 'Frosting', bpm: 126, mood: 'UK GARAGE', root: 36,   // C 마이너 — Cm9 · Abmaj7 · Bb6 · Gm7
     gain: 1.45, swing: 0.17, pump: 0.35,
     kick: 'x.........x.....' + 'x.........x..x..', kickType: 'garage',          // 2스텝: 1박과 3박 뒤에 킥, 둘째 마디는 한 번 더 튕긴다
     prog: { len: 2, roots: [0, -4, -2, -5], chords: [[0, 3, 7, 10, 14], [0, 4, 7, 11], [0, 4, 7, 9], [0, 3, 7, 10]] },
@@ -140,7 +140,7 @@ const TRACKS = [
   },
   /* ---- 보통: 피크 타임. 몰아치는 베이스와 퍼커션 ---- */
   {
-    id: 'nightbus', name: 'Night Bus', bpm: 128, mood: 'DUB TECHNO · 3AM', root: 31,   // G 마이너 — 덥 코드 Gm9 ↔ Fm9
+    id: 'nightbus', name: 'Night Bus', bpm: 128, mood: 'DUB TECHNO', root: 31,   // G 마이너 — 덥 코드 Gm9 ↔ Fm9
     gain: 0.92, swing: 0.06, pump: 0.55,
     kick: 'x...x...x...x...', kickType: 'muffled',
     prog: { len: 4, roots: [0, -2], chords: [[0, 3, 7, 10, 14]] },
@@ -166,7 +166,7 @@ const TRACKS = [
     ]
   },
   {
-    id: 'pulse', name: 'Pulse', bpm: 130, mood: 'PEAK TIME · ITAEWON', root: 33,   // A 마이너 — Am · G · F · E
+    id: 'pulse', name: 'Pulse', bpm: 130, mood: 'PEAK TIME', root: 33,   // A 마이너 — Am · G · F · E
     swing: 0, pump: 0.6,
     kick: 'x...x...x...x...', kickType: 'punch',
     prog: { len: 2, roots: [0, -2, -4, -5], chords: [[0, 3, 7], [0, 4, 7], [0, 4, 7], [0, 4, 7, 10]] },
@@ -194,7 +194,7 @@ const TRACKS = [
     ]
   },
   {
-    id: 'acidrun', name: 'Acid Run', bpm: 132, mood: 'ACID · WAREHOUSE', root: 36,   // C 마이너 — 4마디마다 Eb으로 올라간다
+    id: 'acidrun', name: 'Acid Run', bpm: 132, mood: 'ACID', root: 36,   // C 마이너 — 4마디마다 Eb으로 올라간다
     swing: 0.06, pump: 0.4,
     kick: R('x...x...x...x...', 3) + 'x...x...x...x.x.', kickType: 'nine',
     prog: { len: 4, roots: [0, 3], chords: [[0, 3, 7, 10]] },
@@ -241,9 +241,9 @@ const TRACKS = [
       { kind: 'pad', wave: 'strings', vol: 0.05, tier: 2 }
     ]
   },
-  /* Cakeshop 플레이리스트 계열 ②: 일렉트로 브레이크. 쪼개진 킥에 808 붐과 808 클랩, 레이저 같은 블립 */
+  /* 클럽 플레이리스트 계열 ②: 일렉트로 브레이크. 쪼개진 킥에 808 붐과 808 클랩, 레이저 같은 블립 */
   {
-    id: 'backroom', name: 'Back Room', bpm: 133, mood: 'BREAKS · CAKESHOP', root: 35,   // B 마이너 — Bm7 · D · A · Gmaj7
+    id: 'backroom', name: 'Back Room', bpm: 133, mood: 'ELECTRO BREAKS', root: 35,   // B 마이너 — Bm7 · D · A · Gmaj7
     gain: 0.88, swing: 0.06, pump: 0.3,
     kick: 'x.........x..x..' + 'x.x.......x.....', kickType: 'electro',          // 브레이크비트: 박을 비껴 차는 킥
     prog: { len: 2, roots: [0, 3, -2, -4], chords: [[0, 3, 7, 10], [0, 4, 7], [0, 4, 7], [0, 4, 7, 11]] },
@@ -389,17 +389,17 @@ const TRACKS = [
 
 /* 코스별 기본 곡: 13코스 모두 다른 곡, 쉬운 코스일수록 느린 BPM */
 const DEFAULT_TRACK = {
-  easy: 'limelight',      // 01 경춘선숲길 122
-  cheonggye: 'warmup',    // 02 청계천 120
-  seokchon: 'riverside',  // 03 석촌호수 124
-  normal: 'pulse',        // 04 반포한강공원 130
-  yeouido: 'nightbus',    // 05 여의도한강공원 128
-  yangjae: 'acidrun',     // 06 양재천 132
-  olympic: 'uphill',      // 07 올림픽공원 134
-  hard: 'namsan',         // 08 남산 북측순환로 138
-  inwang: 'afterburn',    // 09 인왕산 자락길 142
-  haneul: 'ravefloor',    // 10 하늘공원·노을공원 145
-  anyang: 'frosting',     // 11 안양천 126
-  dreamforest: 'backroom',// 12 우이천·북서울꿈의숲 133
-  gwanak: 'sugarhigh'     // 13 관악산 둘레길 148
+  easy: 'limelight',       // 01 경춘선숲길 122
+  cheonggye: 'warmup',     // 02 청계천 120
+  seokchon: 'riverside',   // 03 석촌호수 124
+  anyang: 'frosting',      // 04 안양천 126
+  normal: 'pulse',         // 05 반포한강공원 130
+  yeouido: 'nightbus',     // 06 여의도한강공원 128
+  yangjae: 'acidrun',      // 07 양재천 132
+  olympic: 'uphill',       // 08 올림픽공원 134
+  dreamforest: 'backroom', // 09 우이천·북서울꿈의숲 133
+  hard: 'namsan',          // 10 남산 북측순환로 138
+  inwang: 'afterburn',     // 11 인왕산 자락길 142
+  haneul: 'ravefloor',     // 12 하늘공원·노을공원 145
+  gwanak: 'sugarhigh'      // 13 관악산 둘레길 148
 };

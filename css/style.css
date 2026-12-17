@@ -1007,3 +1007,41 @@ body[data-screen="rave"] .pl { --accent: var(--hi, var(--lime)); }
 .note-hold.slide { stroke: color-mix(in srgb, var(--accent) 45%, transparent); }
 .note-hold.slide.on { stroke: color-mix(in srgb, var(--accent) 80%, transparent); }
 .note-slide-core { fill: none; stroke: #fff; stroke-linecap: round; opacity: .9; filter: drop-shadow(0 0 4px var(--accent)); }
+
+/* 소개 맨 아래: 크레딧 한곳에 */
+.bh-credits { padding: 26px 20px calc(36px + env(safe-area-inset-bottom)); font-size: 11px; line-height: 1.65; color: #555; }
+.bh-credits .bh-link { display: inline-block; font-family: var(--cond); font-weight: 800; font-size: 11px; color: var(--black); text-decoration: none; border-bottom: 2px solid currentColor; margin-bottom: 22px; }
+.bh-credits h3 { font-family: var(--cond); font-weight: 800; font-size: 13px; color: var(--black); margin-bottom: 8px; }
+.bh-credits dl { border-top: 2px solid var(--black); }
+.bh-credits dl div { display: grid; grid-template-columns: 64px 1fr; gap: 10px; padding: 8px 0; border-bottom: 1px solid #e3e3e3; }
+.bh-credits dt { font-weight: 800; color: var(--black); }
+.bh-credits ul { list-style: none; margin-top: 4px; }
+.bh-credits li { margin-top: 3px; }
+.bh-credits li b { color: #333; margin-right: 4px; }
+.bh-credits a { color: inherit; }
+.bh-credits > p { margin-top: 14px; color: #888; }
+
+/* 메뉴 팝업 (다시 달리기 · 일시정지): 그라디언트 카드, 가운데 재생 버튼 */
+.menu { position: absolute; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center; padding: 28px;
+  background: rgba(14,11,28,.55); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); animation: menuin .2s ease-out; }
+.menu[hidden] { display: none; }
+@keyframes menuin { from { opacity: 0; } }
+.menu-card { width: 100%; max-width: 320px; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 34px 24px 24px; border-radius: 28px; color: #fff;
+  background: linear-gradient(170deg, #2a2150 0%, #1a1533 60%, color-mix(in srgb, var(--accent) 22%, #1a1533) 100%); box-shadow: 0 24px 60px rgba(0,0,0,.45), inset 0 0 0 1px rgba(255,255,255,.08); }
+.menu-resume { width: 84px; height: 84px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.85); position: relative; margin-bottom: 22px;
+  box-shadow: 0 0 30px color-mix(in srgb, var(--accent) 45%, transparent), inset 0 0 18px color-mix(in srgb, var(--accent) 20%, transparent); }
+.menu-resume[hidden] { display: none; }
+.menu-resume::before { content: ''; position: absolute; left: 34px; top: 27px; border-style: solid; border-width: 15px 0 15px 24px; border-color: transparent transparent transparent #fff; }
+.menu-resume:active { background: color-mix(in srgb, var(--accent) 25%, transparent); }
+.menu-kicker { font-family: var(--cond); font-weight: 800; font-size: 10px; letter-spacing: .2em; color: var(--accent); }
+.menu-title { margin: 8px 0 24px; font-weight: 900; font-size: 19px; line-height: 1.35; word-break: keep-all; }
+.menu-btn { width: 100%; padding: 15px 0; border-radius: 999px; font-weight: 800; font-size: 15px; background: var(--accent); color: var(--black); }
+.menu-btn + .menu-btn { margin-top: 10px; }
+.menu-btn.ghost { background: none; color: #fff; border: 1.5px solid rgba(255,255,255,.4); }
+
+/* 홈 카드 경로: 사파리는 non-scaling-stroke와 pathLength 대시를 같이 쓰면 선이 안 보인다 → JS가 실제 길이로 그린다 */
+.hc-route path { vector-effect: none; }
+.hc-route.draw path { animation: none !important; stroke-dasharray: none; stroke-dashoffset: 0; }
+/* TO로 갈 때 위 메뉴바가 라임에서 바뀌며 깜빡이던 것: 본게임 화면에선 하늘색으로 바로 */
+body[data-screen="to"] .nav { transition: none; background: #120f24; }
+@media (min-width: 700px) { body[data-screen="to"] .nav { box-shadow: 0 -30px 0 #120f24; } }

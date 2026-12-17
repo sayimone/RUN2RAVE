@@ -24,6 +24,8 @@
     });
   }
   hydrateFigs();
+  // 소개(비핸스) 아래 크레딧: 코스 사진 저작자·라이선스를 데이터에서 채운다
+  $('#credit-photos').innerHTML = COURSES.filter((c) => (PHOTO_SETS[c.id] || []).length).map((c) => `<li><b>${c.level.split(' ')[0]} ${c.name}</b> ${PHOTO_SETS[c.id].map((p) => `<a href="${p.page}" target="_blank" rel="noopener">${p.credit}</a> (${p.license})`).join(', ')}</li>`).join('');
   // 코스 사진 미리 불러오기
   setTimeout(() => Object.values(PHOTOS).filter(Boolean).forEach((p) => { const i = new Image(); i.src = p.src; }), 1500);
 
@@ -124,6 +126,7 @@
       if (!pass) { $('#rave').dataset.venue = ''; delete document.body.dataset.tier; }
       renderPlaylist();
     }
+    closeMenu();
     $$('.screen').forEach((s) => s.classList.toggle('active', s.id === id));
     document.body.dataset.screen = id;
     $$('.steps button').forEach((b) => b.setAttribute('aria-current', b.dataset.go === id ? 'step' : 'false'));
@@ -878,7 +881,7 @@
     const items = plList().map((id, i) => {
       if (id === 'bgm') return row('bgm', '00', BGM_INFO.name, `BGM · ${BGM_INFO.by}`, '');
       const t = TRACKS.find((x) => x.id === id), c = COURSES.find((x) => DEFAULT_TRACK[x.id] === id);
-      return row(id, String(i).padStart(2, '0'), t.name, `${t.mood}${c ? ' · ' + c.name : ''}`, `${t.bpm}<em>BPM</em>`);
+      return row(id, String(i).padStart(2, '0'), t.name, `${t.mood}${c ? ' · ' + c.level.split(' ')[0] + ' ' + c.name : ''}`, `${t.bpm}<em>BPM</em>`);
     });
     $('#playlist').innerHTML = items.join('');
     $('#pl-count').textContent = `${TRACKS.length + 1}곡`;
@@ -1011,7 +1014,7 @@
       alert('여기서는 이미지를 저장할 수 없어요. GitHub Pages 주소에서 열어 주세요.');
     }
   });
-  $('#again-btn').addEventListener('click', () => go('to'));
+  $('#again-btn').addEventListener('click', (e) => { e.stopPropagation(); openMenu('pass'); });
 
   /* ---------- 일시정지: 음악 시계를 멈추면 박자도 같이 멈춘다 ---------- */
   function pauseRun() {
@@ -1019,11 +1022,27 @@
     if (run.hold) release();
     run.paused = true;
     engine.pause();
-    $('#paused').hidden = false;
     syncPlayBtn();
+    openMenu('pause');
   }
+  /* 메뉴 팝업: mode 'pause'(가운데 재생 버튼으로 이어 달리기) · 'pass'(레이브 패스의 다시 달리기) */
+  function openMenu(mode) {
+    const m = $('#menu');
+    m.dataset.mode = mode;
+    $('#menu-resume').hidden = mode !== 'pause';
+    $('#menu-kicker').textContent = mode === 'pause' ? 'PAUSED' : 'RUN AGAIN';
+    $('#menu-title').textContent = `${course.level} · ${course.name}`;
+    m.hidden = false;
+  }
+  function closeMenu() { $('#menu').hidden = true; }
+  $('#menu').addEventListener('pointerdown', (e) => e.stopPropagation());
+  $('#menu').addEventListener('click', (e) => { if (e.target.id === 'menu' && $('#menu').dataset.mode === 'pass') closeMenu(); });
+  $('#menu-resume').addEventListener('click', (e) => { e.stopPropagation(); closeMenu(); resumeRun(); });
+  $('#menu-retry').addEventListener('click', (e) => { e.stopPropagation(); closeMenu(); go('to'); });
+  $('#menu-list').addEventListener('click', (e) => { e.stopPropagation(); closeMenu(); go('run'); });
   function resumeRun() {
     if (!run || !run.paused) return;
+    closeMenu();
     $('#paused').hidden = true;
     let n = 3;
     $('#count').textContent = n;
@@ -1101,8 +1120,16 @@
       sv.setAttribute('viewBox', `${b.x - m} ${b.y - m} ${b.w + m * 2} ${b.h + m * 2}`);
       const p = $('#hc-path'); p.setAttribute('d', r.d);
       const s0 = r.pts[0], e = r.pts[r.pts.length - 1];
-      $('#hc-start').setAttribute('cx', s0.x); $('#hc-start').setAttribute('cy', s0.y);
-      $('#hc-end').setAttribute('cx', e.x); $('#hc-end').setAttribute('cy', e.y);
+      // 화면 1px이 지도 몇 단위인지 → 선 굵기·점 크기를 화면 기준으로 (사파리 호환: non-scaling-stroke 안 씀)
+      const k = Math.max((b.w + m * 2) / (sv.clientWidth || 300), (b.h + m * 2) / (sv.clientHeight || 118));
+      p.style.strokeWidth = 3 * k;
+      $('#hc-start').setAttribute('cx', s0.x); $('#hc-start').setAttribute('cy', s0.y); $('#hc-start').setAttribute('r', 4 * k);
+      $('#hc-end').setAttribute('cx', e.x); $('#hc-end').setAttribute('cy', e.y); $('#hc-end').setAttribute('r', 6 * k);
+      // 실제 길이로 대시를 잡아 그려 나간다
+      const L = p.getTotalLength();
+      p.style.transition = 'none'; p.style.strokeDasharray = `${L} ${L}`; p.style.strokeDashoffset = String(L);
+      p.getBoundingClientRect();
+      requestAnimationFrame(() => requestAnimationFrame(() => { p.style.transition = 'stroke-dashoffset .9s cubic-bezier(.5,0,.2,1)'; p.style.strokeDashoffset = '0'; }));
       $('#hc-no').textContent = c.level.split(' ')[0];
       $('#hc-name').textContent = c.name;
       $('#hc-tier').textContent = c.tier.toUpperCase();
