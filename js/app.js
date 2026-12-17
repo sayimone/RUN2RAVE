@@ -468,6 +468,10 @@
 
   function stopRun() {
     engine.stop();
+    clearInterval(resumeTick); resumeTick = null;
+    $('#count').textContent = '';
+    // 일시정지한 채로 나가면 오디오가 멈춘(suspend) 상태로 남아 다음 화면의 소리·미리듣기가 먹통이 된다 → 풀어 둔다
+    if (engine.paused) engine.resume().catch(() => {});
     if (run) run.done = true;
     run = null;
   }
@@ -1034,22 +1038,25 @@
     $('#menu-title').textContent = `${course.level} · ${course.name}`;
     m.hidden = false;
   }
-  function closeMenu() { $('#menu').hidden = true; }
+  function closeMenu() { const m = $('#menu'); if (m.contains(document.activeElement)) document.activeElement.blur(); m.hidden = true; }
   $('#menu').addEventListener('pointerdown', (e) => e.stopPropagation());
   $('#menu').addEventListener('click', (e) => { if (e.target.id === 'menu' && $('#menu').dataset.mode === 'pass') closeMenu(); });
   $('#menu-resume').addEventListener('click', (e) => { e.stopPropagation(); closeMenu(); resumeRun(); });
-  $('#menu-retry').addEventListener('click', (e) => { e.stopPropagation(); closeMenu(); go('to'); });
-  $('#menu-list').addEventListener('click', (e) => { e.stopPropagation(); closeMenu(); go('run'); });
+  $('#menu-retry').addEventListener('click', (e) => { e.stopPropagation(); closeMenu(); requestAnimationFrame(() => go('to')); });
+  $('#menu-list').addEventListener('click', (e) => { e.stopPropagation(); closeMenu(); requestAnimationFrame(() => go('run')); });
+  let resumeTick = null;
   function resumeRun() {
     if (!run || !run.paused) return;
     closeMenu();
     $('#paused').hidden = true;
     let n = 3;
     $('#count').textContent = n;
-    const tick = setInterval(() => {
+    clearInterval(resumeTick);
+    const tick = resumeTick = setInterval(() => {
       n--;
+      if (!run) { clearInterval(tick); return; }
       if (n > 0) { $('#count').textContent = n; return; }
-      clearInterval(tick);
+      clearInterval(tick); resumeTick = null;
       $('#count').textContent = '';
       engine.resume().then(() => { if (run) { run.paused = false; run.last = performance.now(); } syncPlayBtn(); });
     }, 450);
