@@ -1,4 +1,4 @@
-/* RUN2RAVE 오리지널 테크노 10곡 — 브라우저에서 실시간 합성 (js/beat.js)
+/* RUN2RAVE 오리지널 테크노 13곡 — 브라우저에서 실시간 합성 (js/beat.js)
  *
  * 패턴: 한 마디 16스텝. 문자열은 x = 연주, . = 쉼. 16의 배수면 여러 마디 패턴(2·4마디 변주),
  *       3·5·7처럼 16과 안 맞는 길이면 폴리리듬(4/4 위를 엇갈려 돌며 몇 마디마다 다른 모양이 된다).
@@ -19,6 +19,14 @@ const R = (p, n) => p.repeat(n);
 const BB = '....x.......x...';            // 2·4박
 const OFF = '..x...x...x...x.';           // 뒷박
 const S16 = 'xxxxxxxxxxxxxxxx';
+
+// 팝 테크노 훅(8마디 = 코드 한 바퀴): 같은 리듬을 코드마다 살짝 바꿔 부른다
+const SUGAR_HOOK = cat(
+  [16, _, 16, _, 14, _, 12, _, _, _, 12, _, 14, _, 16, _], [19, _, _, _, 16, _, _, _, 14, _, _, _, _, _, _, _],   // Db
+  [16, _, 16, _, 14, _, 12, _, _, _, 11, _, 12, _, 14, _], [19, _, _, _, 14, _, _, _, 11, _, _, _, _, _, _, _],   // Ab
+  [16, _, 16, _, 14, _, 12, _, _, _, 12, _, 14, _, 16, _], [21, _, _, _, 16, _, _, _, 12, _, _, _, _, _, _, _],   // Bbm
+  [17, _, 17, _, 16, _, 14, _, _, _, 14, _, 16, _, 17, _], [19, _, _, _, 17, _, _, _, 16, _, _, _, 14, _, 12, _]    // Gb
+);
 
 const TRACKS = [
   /* ---- 쉬움: 딥·멜로딕·미니멀. 스윙 있는 그루브 ---- */
@@ -95,6 +103,32 @@ const TRACKS = [
       { kind: 'stab', wave: 'ep', vol: 0.07, tier: 1, p: '......x.........' + '...........x....', len: 2 },
       { kind: 'arp', tier: 2, wave: 'ep', vol: 0.05, deg: [0, _, 2, _, 1, _, 3] },
       { kind: 'pad', wave: 'choir', vol: 0.05, sec: ['break'] }
+    ]
+  },
+  /* Cakeshop 플레이리스트 계열 ①: UK 개러지 2스텝. 깊은 스윙, 오르간 스탭, 잘게 자른 보컬 */
+  {
+    id: 'frosting', name: 'Frosting', bpm: 126, mood: 'UKG · CAKESHOP', root: 36,   // C 마이너 — Cm9 · Abmaj7 · Bb6 · Gm7
+    gain: 1.25, swing: 0.17, pump: 0.35,
+    kick: 'x.........x.....' + 'x.........x..x..', kickType: 'garage',          // 2스텝: 1박과 3박 뒤에 킥, 둘째 마디는 한 번 더 튕긴다
+    prog: { len: 2, roots: [0, -4, -2, -5], chords: [[0, 3, 7, 10, 14], [0, 4, 7, 11], [0, 4, 7, 9], [0, 3, 7, 10]] },
+    kit: {
+      ukclap: { p: BB, enter: 1 },
+      shaker: { p: S16, vol: 0.55, enter: 2 },
+      hat: { p: '..x...x...x...xx', f: 8500, dec: 0.03, vol: 0.8 },
+      rim: { p: '...x.....x....x.', tier: 1, vol: 0.7 },
+      ohat: { p: OFF, tier: 2, f: 7000, vol: 0.7 }
+    },
+    layers: [
+      { kind: 'bass', type: 'sub', len: 2, enter: 1,
+        notes: cat([0, _, _, _, _, _, 0, _, _, 12, _, _, 10, _, 7, _], [0, _, _, _, _, _, 0, _, _, _, 3, _, _, 5, _, _]) },
+      { kind: 'stab', wave: 'organ', vol: 0.075, p: '...x..x....x..x.' + '......x..x....x.', len: 2, enter: 2 },   // 개러지 오르간
+      { kind: 'lead', wave: 'vox', vol: 0.07, tier: 1,                                                       // 잘게 자른 보컬 훅
+        notes: cat([15, _, _, 15, _, _, 12, _, _, _, 10, _, 12, _, _, _], [_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
+                   [14, _, _, 14, _, _, 10, _, _, _, 7, _, 10, _, _, _], [_, _, _, _, _, _, _, _, 12, _, _, _, _, _, _, _]) },
+      { kind: 'arp', wave: 'pluck', tier: 2, vol: 0.032, oct: 12, cut: [800, 3400], deg: [0, _, 2, _, 1, _, 3, _, _, 2, _, 4, _, 3, _, _] },
+      { kind: 'stab', wave: 'piano', vol: 0.07, sec: ['break'], p: 'x.......x.....x.', len: 6 },
+      { kind: 'lead', wave: 'ep', vol: 0.085, sec: ['break'],
+        notes: cat([15, _, _, 14, _, _, 12, _, _, _, 10, _, _, _, _, _], [7, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _]) }
     ]
   },
   /* ---- 보통: 피크 타임. 몰아치는 베이스와 퍼커션 ---- */
@@ -191,6 +225,33 @@ const TRACKS = [
       { kind: 'lead', wave: 'ep', vol: 0.09, sec: ['break'], notes: [12, _, 15, _, 19, _, 15, _, 12, _, 10, _, 7, _, _, _] }
     ]
   },
+  /* Cakeshop 플레이리스트 계열 ②: 일렉트로 브레이크. 쪼개진 킥에 808 붐과 808 클랩, 레이저 같은 블립 */
+  {
+    id: 'backroom', name: 'Back Room', bpm: 133, mood: 'BREAKS · CAKESHOP', root: 35,   // B 마이너 — Bm7 · D · A · Gmaj7
+    gain: 0.88, swing: 0.06, pump: 0.3,
+    kick: 'x.........x..x..' + 'x.x.......x.....', kickType: 'electro',          // 브레이크비트: 박을 비껴 차는 킥
+    prog: { len: 2, roots: [0, 3, -2, -4], chords: [[0, 3, 7, 10], [0, 4, 7], [0, 4, 7], [0, 4, 7, 11]] },
+    kit: {
+      eclap: { p: BB, enter: 1 },
+      snap: { p: '.......x.......x' + '.......x....x...', enter: 2, vol: 0.45 },     // 고스트 노트
+      hat: { p: 'x.x.x.x.x.x.x.x.', f: 9000, dec: 0.02, vol: 0.8 },
+      tick: { p: '.x.x.x.x.x.x.x.x', tier: 1, vol: 0.6 },
+      tom: { p: '..............x.' + '..........x.x...', tier: 2, vol: 0.8 }
+    },
+    layers: [
+      { kind: 'bass', type: 'reese', len: 3, enter: 1, cut: [250, 1600],
+        notes: cat([0, _, _, _, _, _, 0, _, _, _, _, _, 3, _, _, _], [0, _, _, _, _, _, _, _, -2, _, _, _, _, _, _, _]) },
+      { kind: 'blip', enter: 2, vol: 0.08, notes: cat([24, _, _, _, _, _, _, _, _, _, 19, _, _, _, _, _], [_, _, _, _, 22, _, _, _, _, _, _, _, 17, _, _, _]) },
+      { kind: 'arp', tier: 1, wave: 'saw', vol: 0.03, oct: 12, cut: [500, 3200], deg: [0, _, 1, _, 2, _, 1, _, 0, _, 1, _, 3, _, 1, _] },
+      { kind: 'pad', tier: 1, vol: 0.045 },
+      { kind: 'lead', tier: 2, wave: 'super', vol: 0.035, legato: true, cut: [1100, 4200],
+        notes: cat([19, _, _, _, _, _, 17, _, _, _, 15, _, _, _, 14, _], [15, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
+                   [17, _, _, _, _, _, 15, _, _, _, 14, _, _, _, 12, _], [12, _, _, _, _, _, _, _, 10, _, _, _, _, _, _, _]) },
+      { kind: 'pad', wave: 'strings', vol: 0.06, sec: ['break'] },
+      { kind: 'lead', wave: 'reed', vol: 0.07, sec: ['break'],
+        notes: cat([12, _, _, 15, _, _, 19, _, _, _, 17, _, 15, _, _, _], [14, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _]) }
+    ]
+  },
   /* ---- 어려움: 요즘 하드 테크노. 키에 맞춘 럼블 킥이 베이스 역할, 그 위로 최면 아르프·애시드·트랜스 리드 ---- */
   {
     id: 'namsan', name: 'Namsan', bpm: 138, mood: 'HYPNOTIC HARD', root: 34,   // Bb 마이너 — Bbm · Bbm · Gb · Ab
@@ -277,10 +338,35 @@ const TRACKS = [
         notes: cat([19, _, _, 17, _, _, 15, _, _, 14, _, _, 15, _, _, _], [12, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _],
                    [17, _, _, 15, _, _, 14, _, _, 12, _, _, 14, _, _, _], [10, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _]) }
     ]
+  },
+  /* 팝 테크노: 밝은 장조(I–V–vi–IV), 뒷박 베이스, 따라 부르기 좋은 보컬 찹 훅. FEVER에서 슈퍼소 리드가 훅을 겹친다 */
+  {
+    id: 'sugarhigh', name: 'Sugar High', bpm: 148, mood: 'POP TECHNO', root: 37,   // Db 장조 — Db · Ab · Bbm · Gb
+    gain: 0.82, swing: 0, pump: 0.6,
+    kick: 'x...x...x...x...', kickType: 'poptek',
+    prog: { len: 2, roots: [0, -5, -3, -7], chords: [[0, 4, 7], [0, 4, 7], [0, 3, 7], [0, 4, 7]] },
+    kit: {
+      popclap: { p: BB, enter: 1 },
+      hat: { p: S16, f: 9500, dec: 0.02, vol: 0.55 },
+      ohat: { p: OFF, enter: 2 },
+      shaker: { p: S16, tier: 1, vol: 0.45 },
+      ride: { p: 'x.x.x.x.x.x.x.x.', tier: 2, vol: 0.7 }
+    },
+    layers: [
+      { kind: 'riser', every: 8 },
+      { kind: 'bass', len: 1.5, enter: 1, notes: [_, _, 0, _, _, _, 0, _, _, _, 0, _, _, _, 0, _] },          // 뒷박 베이스
+      { kind: 'stab', enter: 2, p: '..x...x...x...x.', len: 1, cut: [900, 5200] },                          // 뒷박 코드
+      { kind: 'lead', wave: 'vox', vol: 0.07, tier: 1, notes: SUGAR_HOOK },
+      { kind: 'pad', tier: 1, vol: 0.045 },
+      { kind: 'lead', wave: 'super', vol: 0.03, tier: 2, notes: SUGAR_HOOK, len: 2, cut: [1400, 5200] },     // FEVER: 슈퍼소가 훅을 같이 부른다
+      { kind: 'arp', wave: 'pluck', vol: 0.03, tier: 2, oct: 12, cut: [900, 4400], deg: [0, 2, 1, 2, 0, 2, 1, 2, 0, 2, 1, 2, 3, 2, 1, 2] },
+      { kind: 'pad', wave: 'strings', vol: 0.06, sec: ['break'] },
+      { kind: 'lead', wave: 'piano', vol: 0.09, sec: ['break'], notes: SUGAR_HOOK }
+    ]
   }
 ];
 
-/* 코스별 기본 곡: 10코스 모두 다른 곡, 쉬운 코스일수록 느린 BPM */
+/* 코스별 기본 곡: 13코스 모두 다른 곡, 쉬운 코스일수록 느린 BPM */
 const DEFAULT_TRACK = {
   easy: 'limelight',      // 01 경춘선숲길 122
   cheonggye: 'warmup',    // 02 청계천 120
@@ -291,5 +377,8 @@ const DEFAULT_TRACK = {
   olympic: 'uphill',      // 07 올림픽공원 134
   hard: 'namsan',         // 08 남산 북측순환로 138
   inwang: 'afterburn',    // 09 인왕산 자락길 142
-  haneul: 'ravefloor'     // 10 하늘공원·노을공원 145
+  haneul: 'ravefloor',    // 10 하늘공원·노을공원 145
+  anyang: 'frosting',     // 11 안양천 126
+  dreamforest: 'backroom',// 12 우이천·북서울꿈의숲 133
+  gwanak: 'sugarhigh'     // 13 관악산 둘레길 148
 };

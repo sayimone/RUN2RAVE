@@ -15,7 +15,10 @@ const Scenery = (() => {
     olympic:   { city: true, park: [37.5208, 127.1214, 720], lakes: [[37.5187, 127.1196, 120, 70]] },
     hard:      { city: true, peaks: [[37.5512, 126.9882, 900]] },
     inwang:    { city: true, peaks: [[37.5850, 126.9578, 1350]] },
-    haneul:    { city: true, han: true, peaks: [[37.5683, 126.8857, 420], [37.5639, 126.8783, 480]] }
+    haneul:    { city: true, han: true, peaks: [[37.5683, 126.8857, 420], [37.5639, 126.8783, 480]] },
+    anyang:      { city: true, stream: 'left' },   // 남쪽으로 달리는 서쪽 둑길: 안양천은 왼쪽(동쪽)
+    dreamforest: { city: true, park: [37.6210, 127.0412, 380], lakes: [[37.62146, 127.04206, 45, 28], [37.61961, 127.04424, 34, 22]] },
+    gwanak:      { city: true, peaks: [[37.4600, 126.9420, 650], [37.4739, 126.9451, 260]] }
   };
 
   function el(tag, attrs, parent) {

@@ -480,9 +480,11 @@ class BeatEngine {
       muffled: { f0: 115, f1: 40, sw: 0.1, dec: 0.46, lp: 170, knock: 0.12 },
       gabber:  { f0: 320, f1: 56, sw: 0.07, dec: 0.33, drive: true, gain: 2.1, click: 0.2 },
       dusty:   { f0: 105, f1: 44, sw: 0.13, dec: 0.4, lp: 900, knock: 0.16, click: 0.03 },          // 둥글고 먹먹한 딥하우스 킥
-      nine:    { f0: 200, f1: 50, sw: 0.06, dec: 0.42, knock: 0.3, click: 0.22 },
-      rave:    { f0: 260, f1: 50, sw: 0.08, dec: 0.38, drive: true, gain: 1.4, knock: 0.2, click: 0.18 }   // 요즘 하드 테크노: 단단하고 살짝 찌그러진                     // 909: 짧고 단단한 어택
-
+      nine:    { f0: 200, f1: 50, sw: 0.06, dec: 0.42, knock: 0.3, click: 0.22 },                        // 909: 짧고 단단한 어택
+      rave:    { f0: 260, f1: 50, sw: 0.08, dec: 0.38, drive: true, gain: 1.4, knock: 0.2, click: 0.18 },   // 요즘 하드 테크노: 단단하고 살짝 찌그러진
+      garage:  { f0: 180, f1: 48, sw: 0.07, dec: 0.27, lp: 2600, knock: 0.24, click: 0.1 },               // UK 개러지: 짧고 동그란 킥(2스텝)
+      electro: { f0: 150, f1: 42, sw: 0.15, dec: 0.6,  knock: 0.16, click: 0.09 },                        // 일렉트로·브레이크: 길게 우는 808 붐
+      poptek:  { f0: 290, f1: 50, sw: 0.06, dec: 0.34, drive: true, gain: 1.25, knock: 0.32, click: 0.24 }   // 팝 테크노: 밝고 탄탄한 어택
     }[type] || {};
     const c = this.ctx, o = c.createOscillator(), g = c.createGain();
     o.frequency.setValueAtTime(K.f0, t);
@@ -529,6 +531,9 @@ class BeatEngine {
       case 'tclap': return this._noise(t, 'bandpass', 1900, 1.4, 0.32 * v, 0.07);
       case 'dubsnare': return this._dubSnare(t);
       case 'raveclap': this._clap(t); return this._snare(t, 0.55);
+      case 'ukclap': this._noise(t, 'bandpass', 2400, 1.4, 0.26 * v, 0.07, 0, true); return this._snare(t, 0.32 * v);   // 개러지: 바삭한 클랩 + 스네어 크랙
+      case 'eclap': [0, 0.009, 0.019, 0.03].forEach((d, i) => this._noise(t + d, 'bandpass', 1050, 1.1, (i < 3 ? 0.18 : 0.28) * v, i < 3 ? 0.012 : 0.14, 0, i === 3)); return;   // 808 클랩: 네 번 튀는 노이즈
+      case 'popclap': this._clap(t); this._snare(t, 0.6 * v); return this._noise(t, 'highpass', 4200, 0.7, 0.14 * v, 0.22, 0, true);   // 팝 테크노: 크고 넓은 겹친 클랩
       case 'clave': return this._clave(t, v);
       case 'tamb': return this._tamb(t, v);
       case 'shaker': return this._noise(t, 'bandpass', 6200, 1.2, (s % 2 ? 0.07 : 0.04) * v, 0.06, 0.012);

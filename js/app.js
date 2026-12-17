@@ -151,7 +151,8 @@
   // 코스 번호 라벨 위치 (코스 중심에서의 거리, 지도 좌표). 도심·송파처럼 가까운 코스끼리 겹치지 않게 방향을 나눔
   const PIN_LABEL = {
     easy: [-52, 12], cheonggye: [70, 12], seokchon: [0, 58], normal: [0, 52], yeouido: [-6, 52],
-    yangjae: [58, 40], olympic: [46, -18], hard: [66, 22], inwang: [-50, 14], haneul: [50, -14]
+    yangjae: [58, 40], olympic: [46, -18], hard: [66, 22], inwang: [-50, 14], haneul: [50, -14],
+    anyang: [-56, 10], dreamforest: [-58, -6], gwanak: [0, 54]
   };
   /* 한강 선: 들쭉날쭉한 꼭짓점을 걸러(RDP) 부드럽게 다듬는다(Chaikin) */
   function smoothPath(d) {
@@ -738,7 +739,7 @@
     setTimeout(() => (box.innerHTML = ''), 3800);
   }
 
-  /* ---------- RAVE 플레이리스트: 배경 음악 + 테크노 10곡 ----------
+  /* ---------- RAVE 플레이리스트: 배경 음악 + 테크노 13곡 ----------
    * 테크노는 미리 루프 오디오로 만들어 <audio>로 튼다. 그래야 모바일에서 화면을 꺼도 계속 나온다. */
   const BGM_INFO = { name: 'You Know Me', by: 'Jeremy Black' };
   const plAudio = $('#pl-audio');
@@ -972,7 +973,7 @@
 
   if (params.has('debug')) window.R2R = { engine, note: (i) => note(i), get map() { return map; }, get run() { return run; }, get course() { return course; } };
 
-  /* 홈 카드: 코스 10곳의 실제 경로를 빠르게 넘기며 그린다. 넘길 때마다 카드 색도 바뀐다 [바탕, 경로, 글자] */
+  /* 홈 카드: 코스 13곳의 실제 경로를 빠르게 넘기며 그린다. 넘길 때마다 카드 색도 바뀐다 [바탕, 경로, 글자] */
   const HC_LOOKS = [
     ['var(--black)', 'var(--lime)', 'var(--white)'], ['var(--blue)', 'var(--lime)', 'var(--white)'],
     ['var(--pink)', 'var(--black)', 'var(--black)'], ['var(--black)', 'var(--pink)', 'var(--white)'],
