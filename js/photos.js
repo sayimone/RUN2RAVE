@@ -286,6 +286,84 @@ const PHOTO_SETS = {
 "license": "CC BY-SA 2.0",
 "page": "https://commons.wikimedia.org/wiki/File:KOCIS_Korea_Autumn_SkyPark_15_(10471587093).jpg"
 }
+],
+"anyang": [
+{
+"src": "https://upload.wikimedia.org/wikipedia/commons/b/b7/Anyangcheon%2C_Seoul.jpg",
+"credit": "Brit in Seoul",
+"license": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Anyangcheon,_Seoul.jpg"
+},
+{
+"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/01/Anyangcheon_Stream_Walkway_in_Spring.jpg/1280px-Anyangcheon_Stream_Walkway_in_Spring.jpg",
+"credit": "Shinfull",
+"license": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:Anyangcheon_Stream_Walkway_in_Spring.jpg"
+},
+{
+"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/46/Anyangcheon_Willow_Trees.jpg/1280px-Anyangcheon_Willow_Trees.jpg",
+"credit": "Ox1997cow",
+"license": "CC BY-SA 3.0",
+"page": "https://commons.wikimedia.org/wiki/File:Anyangcheon_Willow_Trees.jpg"
+},
+{
+"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d4/230813_%EC%95%88%EC%96%91%EC%B2%9C_%EA%B8%B0%EC%95%84%EB%8C%80%EA%B5%90.jpg/1280px-230813_%EC%95%88%EC%96%91%EC%B2%9C_%EA%B8%B0%EC%95%84%EB%8C%80%EA%B5%90.jpg",
+"credit": "Aspere",
+"license": "CC0",
+"page": "https://commons.wikimedia.org/wiki/File:230813_%EC%95%88%EC%96%91%EC%B2%9C_%EA%B8%B0%EC%95%84%EB%8C%80%EA%B5%90.jpg"
+}
+],
+"dreamforest": [
+{
+"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5c/Pinkclouds%2C_Clementina.JPG/1280px-Pinkclouds%2C_Clementina.JPG",
+"credit": "Clementina",
+"license": "CC BY 3.0",
+"page": "https://commons.wikimedia.org/wiki/File:Pinkclouds,_Clementina.JPG"
+},
+{
+"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/76/Dream_Forest_Park.jpg/1280px-Dream_Forest_Park.jpg",
+"credit": "Seongbin Im (Flickr)",
+"license": "CC BY-SA 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Dream_Forest_Park.jpg"
+},
+{
+"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a0/%EB%B6%81%EC%84%9C%EC%9A%B8%EA%BF%88%EC%9D%98%EC%88%B2_%EC%95%84%ED%8A%B8%EC%84%BC%ED%84%B0%2C_%EC%A0%84%EB%A7%9D%EB%8C%80.JPG/1280px-%EB%B6%81%EC%84%9C%EC%9A%B8%EA%BF%88%EC%9D%98%EC%88%B2_%EC%95%84%ED%8A%B8%EC%84%BC%ED%84%B0%2C_%EC%A0%84%EB%A7%9D%EB%8C%80.JPG",
+"credit": "lipot07",
+"license": "CC BY 3.0",
+"page": "https://commons.wikimedia.org/wiki/File:%EB%B6%81%EC%84%9C%EC%9A%B8%EA%BF%88%EC%9D%98%EC%88%B2_%EC%95%84%ED%8A%B8%EC%84%BC%ED%84%B0,_%EC%A0%84%EB%A7%9D%EB%8C%80.JPG"
+}
+],
+"gwanak": [
+{
+"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/%EA%B4%80%EC%95%85%EC%82%B0_%EC%84%9C%EC%9A%B8%EC%A0%84%EA%B2%BD_-_panoramio.jpg/1280px-%EA%B4%80%EC%95%85%EC%82%B0_%EC%84%9C%EC%9A%B8%EC%A0%84%EA%B2%BD_-_panoramio.jpg",
+"credit": "冥想",
+"license": "CC BY 3.0",
+"page": "https://commons.wikimedia.org/wiki/File:%EA%B4%80%EC%95%85%EC%82%B0_%EC%84%9C%EC%9A%B8%EC%A0%84%EA%B2%BD_-_panoramio.jpg"
+},
+{
+"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/51/20201006_%EA%B4%80%EC%95%85%EC%82%B0%EC%9E%85%EA%B5%AC.jpg/1280px-20201006_%EA%B4%80%EC%95%85%EC%82%B0%EC%9E%85%EA%B5%AC.jpg",
+"credit": "Kth696586",
+"license": "CC BY-SA 4.0",
+"page": "https://commons.wikimedia.org/wiki/File:20201006_%EA%B4%80%EC%95%85%EC%82%B0%EC%9E%85%EA%B5%AC.jpg"
+},
+{
+"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/81/Gwanaksan_Seoul_KR.jpg/1280px-Gwanaksan_Seoul_KR.jpg",
+"credit": "Wolfgang Schaefer",
+"license": "CC BY-SA 3.0",
+"page": "https://commons.wikimedia.org/wiki/File:Gwanaksan_Seoul_KR.jpg"
+},
+{
+"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/16/%EA%B4%80%EC%95%85%EC%82%B0_%EB%8F%8C%ED%83%91_-_panoramio.jpg/1280px-%EA%B4%80%EC%95%85%EC%82%B0_%EB%8F%8C%ED%83%91_-_panoramio.jpg",
+"credit": "冥想",
+"license": "CC BY 3.0",
+"page": "https://commons.wikimedia.org/wiki/File:%EA%B4%80%EC%95%85%EC%82%B0_%EB%8F%8C%ED%83%91_-_panoramio.jpg"
+},
+{
+"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/77/Gwanaksan_Mountain_01_%2816741408044%29.jpg/1280px-Gwanaksan_Mountain_01_%2816741408044%29.jpg",
+"credit": "Republic of Korea (Flickr)",
+"license": "CC BY-SA 2.0",
+"page": "https://commons.wikimedia.org/wiki/File:Gwanaksan_Mountain_01_(16741408044).jpg"
+}
 ]
 };
 const PHOTOS = Object.fromEntries(Object.entries(PHOTO_SETS).map(([k, v]) => [k, v[0] || null]));
