@@ -1045,3 +1045,11 @@ body[data-screen="rave"] .pl { --accent: var(--hi, var(--lime)); }
 /* TO로 갈 때 위 메뉴바가 라임에서 바뀌며 깜빡이던 것: 본게임 화면에선 하늘색으로 바로 */
 body[data-screen="to"] .nav { transition: none; background: #120f24; }
 @media (min-width: 700px) { body[data-screen="to"] .nav { box-shadow: 0 -30px 0 #120f24; } }
+
+/* 결과(레이브 패스): 글씨가 화면 밖으로 잘리지 않게 — 등급 글자를 조금 줄이고, 오른쪽 칸은 남은 폭 안에서 줄인다(JS가 맞춤) */
+#rave .result { grid-template-columns: auto minmax(0, 1fr); gap: 18px; }
+#rave .result .res-grade { font-size: 150px !important; }
+#rave .res-sum { min-width: 0; overflow: hidden; }
+#rave .res-course { font-size: 26px; white-space: nowrap; }
+#rave .res-course span { white-space: nowrap; }
+#rave .result .res-acc b { font-size: 48px; white-space: nowrap; }

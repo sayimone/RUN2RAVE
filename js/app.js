@@ -812,6 +812,7 @@
     $('#res-grade').dataset.g = result.grade;
     $('#res-course').innerHTML = `<span>${result.course.level}</span>${result.course.name}`;
     countUp($('#res-acc'), result.acc, 0, '%');
+    fitResult();
     const c = result.count;
     $('#res-detail').innerHTML = [
       ['평균 속도', `${result.avgKmh.toFixed(1)}<small>KM/H</small>`],
@@ -828,6 +829,22 @@
     requestAnimationFrame(syncNavBg);
     makeTicket();
   }
+
+  // 결과 글씨를 칸 폭에 맞춘다: 넘치면 글자 크기를 줄인다 (코스 이름 · 정확도 숫자)
+  function fitResult() {
+    const fit = (el, max, min, sample) => {
+      if (!el) return;
+      el.style.fontSize = max + 'px';
+      const box = el.parentElement.clientWidth || el.clientWidth;
+      if (sample) { const keep = el.textContent; el.textContent = sample; var w = el.scrollWidth; el.textContent = keep; } else var w = el.scrollWidth;
+      if (w > box && box > 0) el.style.fontSize = Math.max(min, Math.floor(max * box / w)) + 'px';
+    };
+    requestAnimationFrame(() => {
+      fit($('#res-course'), 26, 15);
+      fit($('#res-acc'), 48, 26, '100%');      // 숫자가 올라가는 중에도 가장 긴 '100%' 기준으로
+    });
+  }
+  window.addEventListener('resize', () => { if (document.body.dataset.screen === 'rave' && result) fitResult(); });
 
   function clockShort(sec) {
     sec = Math.round(sec);
