@@ -887,8 +887,8 @@
   const plCache = {};          // 트랙 id → blob URL
   let plLoading = null;
   function plNow() { return plMode || (bgm.paused ? null : 'bgm'); }
-  // 플레이리스트 순서: BPM 순, 단 Lime Light(01 코스)를 Warm Up(02 코스)보다 앞에
-  const PL_KEY = (t) => (t.id === 'limelight' ? 119.5 : t.bpm);
+  // 플레이리스트 순서: 그 곡을 기본으로 쓰는 코스 번호 순(01~13) → 곡 번호와 코스 번호가 같다
+  const PL_KEY = (t) => { const i = COURSES.findIndex((c) => DEFAULT_TRACK[c.id] === t.id); return i < 0 ? 99 : i; };
   function plList() { return ['bgm'].concat(TRACKS.slice().sort((a, b) => PL_KEY(a) - PL_KEY(b)).map((t) => t.id)); }
   function plInfo(id) {
     if (id === 'bgm') return { title: BGM_INFO.name, artist: BGM_INFO.by };
