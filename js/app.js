@@ -352,6 +352,7 @@
     map.cam.appendChild(g);
     const mk = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); g.appendChild(e); return e; };
     map.holds = Array.from({ length: 3 }, () => mk('path', { d: r.d, class: 'note-hold', 'stroke-width': 20, style: 'display:none' }));
+    map.cores = Array.from({ length: 3 }, () => mk('path', { d: r.d, class: 'note-slide-core', 'stroke-width': 3, style: 'display:none' }));
     map.taps = Array.from({ length: NOTE_LOOK + 3 }, () => mk('circle', { r: 10, class: 'note-tap', 'stroke-width': 2.4, style: 'display:none' }));
     drawMap(0);
   }
@@ -389,7 +390,7 @@
       if (tau > NOTE_LOOK || tau < -0.6) continue;
       const hitNow = run.judged.has(i);
       const dist = base + tau * NOTE_GAP;
-      if (n.type === 'hold' && hi < map.holds.length) {
+      if ((n.type === 'hold' || n.type === 'slide') && hi < map.holds.length) {
         const holding = run.hold && run.hold.i === i;
         const d1 = holding ? base : dist, d2 = Math.min(r.total, base + (tau + n.len) * NOTE_GAP);
         if (d2 > d1 && (!hitNow || holding)) {
@@ -397,6 +398,10 @@
           h.style.display = '';
           h.setAttribute('stroke-dasharray', `0 ${Math.max(0, d1).toFixed(1)} ${(d2 - Math.max(0, d1)).toFixed(1)} ${r.total * 3}`);
           h.classList.toggle('on', !!holding);
+          h.classList.toggle('slide', n.type === 'slide');
+          const core = map.cores[hi - 1];
+          core.style.display = n.type === 'slide' ? '' : 'none';
+          core.setAttribute('stroke-dasharray', h.getAttribute('stroke-dasharray'));
         }
       }
       if (hitNow || dist > r.total) continue;
@@ -404,11 +409,11 @@
       c.style.display = '';
       c.setAttribute('cx', pt.x.toFixed(1)); c.setAttribute('cy', pt.y.toFixed(1));
       c.style.opacity = tau < 0 ? String(Math.max(0, 1 + tau * 1.6)) : tau > NOTE_LOOK - 1.5 ? String(Math.max(0, (NOTE_LOOK - tau) / 1.5)) : '1';
-      c.classList.toggle('hold', n.type === 'hold');
+      c.classList.toggle('hold', n.type === 'hold' || n.type === 'slide');
       c.classList.toggle('late', tau < 0);
     }
     for (; ti < map.taps.length; ti++) map.taps[ti].style.display = 'none';
-    for (; hi < map.holds.length; hi++) map.holds[hi].style.display = 'none';
+    for (; hi < map.holds.length; hi++) { map.holds[hi].style.display = 'none'; map.cores[hi].style.display = 'none'; }
   }
   window.addEventListener('resize', () => { if (document.body.dataset.screen === 'to' && map) setupMap(); });
 
@@ -472,6 +477,7 @@
   /* ---------- 노트 차트: 기본은 탭, 오르막에서는 '홀드'(누르고 버티기) ---------- */
   const HOLD_LEN = 2;    // 박: 누르고 버티는 길이
   const HOLD_COUNT = 3;  // 박: 홀드 앞에 3·2·1을 세는 쉬는 박
+  const SLIDE_LEN = 2;   // 박: 슬라이더 길이 (어려움 코스만)
   const HOLD_EVERY = 8;  // 박: 오르막에서 홀드가 돌아오는 주기
   function upAtBeat(j) {
     // 아직 오지 않은 박은 그 박에 도착할 위치의 지형으로 본다
@@ -490,6 +496,10 @@
         for (let k = HOLD_COUNT; k >= 1; k--) run.chart.push({ type: 'rest', count: k });
         run.chart.push({ type: 'hold', len: HOLD_LEN });
         run.covered = h + HOLD_LEN;
+      } else if (course.tier === 'hard' && engine.sectionAtBeat(j) === 'drop' && (j - engine.countIn) % 8 === 4 && !upAtBeat(j)) {
+        // 슬라이더(어려움 전용): 눌러서 길을 따라 두 박 동안 미끄러지고, 끝에서 뗀다
+        run.chart.push({ type: 'slide', len: SLIDE_LEN });
+        run.covered = j + SLIDE_LEN;
       } else if (engine.sectionAtBeat(j) === 'break' && (j - engine.countIn) % 2 === 1) {
         run.chart.push({ type: 'rest' });            // 브레이크(킥이 빠지는 구간)는 반 박자로 숨을 고른다
       } else run.chart.push({ type: 'tap' });
@@ -514,9 +524,9 @@
     const n = note(best.i);
     const perfect = best.diff <= course.window / 2;
     run.judged.add(best.i);
-    if (n.type === 'hold') {
+    if (n.type === 'hold' || n.type === 'slide') {
       run.hold = { i: best.i, end: engine.beatTime(best.i + n.len), score: perfect ? 1 : 0.6, label: perfect ? 'PERFECT' : 'GOOD' };
-      showJudge('HOLD', 'hold');
+      showJudge(n.type === 'slide' ? 'SLIDE' : 'HOLD', 'hold');
     } else {
       record(perfect ? 1 : 0.6, perfect ? 'PERFECT' : 'GOOD');
     }
@@ -712,6 +722,7 @@
     if (!run.hold) {
       const cur = Math.floor((at - engine.startTime) / engine.interval);
       for (let i = Math.max(engine.countIn, cur - 1); i <= cur + HOLD_COUNT + 1; i++) {
+        if (note(i).type === 'slide' && !run.judged.has(i) && i - cur <= 1 && engine.beatTime(i) - at > -course.window) { txt = 'SLIDE'; break; }
         if (note(i).type !== 'hold' || run.judged.has(i)) continue;
         if (engine.beatTime(i) - at < -course.window) continue;
         const k = i - cur;          // 이번 박부터 홀드 박까지 남은 박

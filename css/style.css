@@ -1002,3 +1002,8 @@ body[data-screen="rave"] .pl { --accent: var(--hi, var(--lime)); }
 #to .speed-opts button { font-weight: 800; letter-spacing: .02em; }
 #to #start-btn { font-weight: 900; letter-spacing: .1em; text-indent: .1em; font-size: 15px; }
 #to .howto-tip { font-weight: 600; letter-spacing: 0; }
+
+/* 슬라이더(어려움 전용): 길을 따라 이어진 넓은 띠 + 가운데 흰 선. 눌러서 미끄러지고 끝에서 뗀다 */
+.note-hold.slide { stroke: color-mix(in srgb, var(--accent) 45%, transparent); }
+.note-hold.slide.on { stroke: color-mix(in srgb, var(--accent) 80%, transparent); }
+.note-slide-core { fill: none; stroke: #fff; stroke-linecap: round; opacity: .9; filter: drop-shadow(0 0 4px var(--accent)); }
