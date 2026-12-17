@@ -1004,6 +1004,57 @@ class BeatEngine {
   }
 
   /* 베뉴 도착 */
+  /* 박수: 도착 축하 폭죽과 함께. 짧은 노이즈 '짝'을 여러 사람이 치듯 흩뿌리고(좌우로 퍼짐), 빨리 차올랐다 천천히 잦아든다 */
+  applause(dur = 3, vol = 0.2) {
+    if (!this.ctx) return;
+    const c = this.ctx, t0 = c.currentTime + 0.04, out = c.createGain();
+    out.gain.value = vol; out.connect(c.destination);
+    const n = Math.round(dur * 80);
+    for (let i = 0; i < n; i++) {
+      const u = i / n, t = t0 + u * dur + Math.random() * 0.025;
+      const env = Math.min(1, u * 7) * Math.pow(1 - u, 1.6);
+      if (env < 0.02) continue;
+      const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), p = c.createStereoPanner();
+      s.buffer = this.noise; f.type = 'bandpass'; f.frequency.value = 900 + Math.random() * 1900; f.Q.value = 1 + Math.random() * 1.4;
+      const a = (0.35 + Math.random() * 0.65) * env, d = 0.025 + Math.random() * 0.045;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(a + 0.0002, t + 0.0025); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      p.pan.value = Math.random() * 1.6 - 0.8;
+      s.connect(f).connect(g).connect(p).connect(out);
+      s.start(t, Math.random() * 0.3); s.stop(t + d + 0.02);
+    }
+    // 바닥에 깔리는 박수 덩어리
+    const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+    s.buffer = this.noise; s.loop = true; f.type = 'bandpass'; f.frequency.value = 1500; f.Q.value = 0.5;
+    g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(0.12, t0 + 0.3); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    s.connect(f).connect(g).connect(out); s.start(t0); s.stop(t0 + dur + 0.05);
+  }
+
+  /* 엔딩 곡을 오디오 버퍼로 튼다: 출발 탭에서 깨운 오디오 컨텍스트를 쓰므로 탭 없이도 휴대폰에서 소리가 난다 */
+  async loadSong(url) {
+    if (!this.ctx) return null;
+    if (!this._song || this._song.url !== url) {
+      this._song = { url, p: fetch(url).then((r) => r.arrayBuffer()).then((ab) => new Promise((res, rej) => this.ctx.decodeAudioData(ab, res, rej))).catch(() => null) };
+    }
+    return this._song.p;
+  }
+  playSong(buf, vol = 0.75, delay = 0.45) {
+    this.stopSong(0);
+    if (!buf || !this.ctx) return false;
+    const c = this.ctx, s = c.createBufferSource(), g = c.createGain(), t = c.currentTime + delay;
+    s.buffer = buf; s.loop = true;
+    g.gain.setValueAtTime(0.0001, c.currentTime); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 1.2);
+    s.connect(g).connect(c.destination); s.start(t);
+    this.song = { s, g };
+    return true;
+  }
+  stopSong(fade = 0.5) {
+    if (!this.song || !this.ctx) return;
+    const { s, g } = this.song, t = this.ctx.currentTime;
+    this.song = null;
+    g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0.0001, t + fade);
+    try { s.stop(t + fade + 0.05); } catch (e) { /* 이미 멈춤 */ }
+  }
+
   finale() {
     if (!this.ctx) return;
     const t = this.now() + 0.05;

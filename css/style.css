@@ -762,3 +762,183 @@ body[data-screen="rave"] .pl { --accent: var(--hi, var(--lime)); }
 
 /* 메뉴 버튼의 포커스 링은 버튼 안쪽에 (바깥 링이 옆 버튼과 겹치지 않게) */
 .nav button:focus-visible { outline: 2px solid var(--green); outline-offset: -5px; }
+
+/* ---------- 게임 화면 가독성: 판정은 원 위에 크게, PERFECT는 키 컬러 비네트 ---------- */
+#to .judge { top: auto; bottom: 74px; font-family: var(--cond); font-weight: 800; font-size: 22px; letter-spacing: .1em; text-indent: .1em;
+  text-shadow: 0 2px 10px rgba(0,0,0,.85), 0 0 2px rgba(0,0,0,.9); transform: translate(-50%, 0); transition: none; }
+#to .judge.show { animation: judgepop .52s cubic-bezier(.2,1.4,.4,1) forwards; }
+@keyframes judgepop {
+  0% { opacity: 0; transform: translate(-50%, 10px) scale(.7); }
+  18% { opacity: 1; transform: translate(-50%, -4px) scale(1.12); }
+  32% { transform: translate(-50%, 0) scale(1); }
+  75% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -12px) scale(1); }
+}
+#to .judge.perfect { color: var(--accent); font-size: 26px; }
+#to .judge.good { color: var(--white); }
+#to .judge.miss { color: #9a9a9a; font-size: 18px; }
+#to .judge.break { color: var(--pink); font-size: 18px; }
+#to .cue { top: auto; bottom: 108px; }
+.vignette { position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: 0; border-radius: inherit;
+  background: radial-gradient(ellipse 75% 70% at 50% 50%, transparent 55%, color-mix(in srgb, var(--accent) 35%, transparent) 78%, color-mix(in srgb, var(--accent) 80%, transparent) 100%);
+  box-shadow: inset 0 0 0 2px var(--accent), inset 0 0 70px color-mix(in srgb, var(--accent) 55%, transparent); }
+.vignette.on { animation: vig .42s ease-out; }
+@keyframes vig { 0% { opacity: 0; } 15% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { #to .judge.show { animation: none; opacity: 1; } }
+#to .beat-zone { z-index: 4; }
+
+/* ==========================================================================
+   본게임(TO) v4 — 깔끔하고 여백 있는 그라디언트
+   해 질 녘 그라디언트 하늘 + 그 속으로 흐려지는 바닥 지도(2.5D, 진행 방향이 늘 위),
+   가는 흰 선과 자간 넓은 가벼운 글씨, 효과는 키 컬러의 부드러운 빛만. 굵은 외곽선·기울인 글씨·불꽃은 쓰지 않는다
+   ========================================================================== */
+#to { --sky1: #120f24; --sky2: #241c45; --sky3: #3b2c5e;
+  --glow: color-mix(in srgb, var(--accent) 38%, transparent); }
+#to.active { padding: calc(var(--nav-h) + env(safe-area-inset-top)) 0 0 !important; gap: 0 !important; display: block; position: absolute;
+  background: linear-gradient(180deg, var(--sky1) 0%, var(--sky2) 42%, var(--sky3) 78%, color-mix(in srgb, var(--accent) 22%, var(--sky3)) 100%); }
+@media (min-width: 700px) { #to.active { padding-top: calc(var(--nav-h) + 30px) !important; } }
+#to .stage { position: absolute; left: 0; right: 0; bottom: 0; top: calc(var(--nav-h) + env(safe-area-inset-top)); border-radius: 0 !important; background: transparent; box-shadow: none !important; }
+@media (min-width: 700px) { #to .stage { top: calc(var(--nav-h) + 30px); } }
+/* 하늘의 작은 별 */
+#to .stage::before { content: ''; position: absolute; inset: 0 0 50% 0; pointer-events: none; opacity: .55;
+  background-image: radial-gradient(1px 1px at 12% 18%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 68% 9%, #fff 50%, transparent 51%),
+    radial-gradient(1.4px 1.4px at 84% 26%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 36% 31%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 52% 14%, #fff 50%, transparent 51%), radial-gradient(1.2px 1.2px at 22% 40%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 91% 44%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 5% 33%, #fff 50%, transparent 51%); }
+/* 바닥: 원근으로 눕힌 지도가 위쪽 하늘로 스며든다 */
+#to .world { position: absolute; inset: 0; perspective: 620px; perspective-origin: 50% 36%; overflow: hidden;
+  -webkit-mask-image: linear-gradient(transparent 22%, #000 52%); mask-image: linear-gradient(transparent 22%, #000 52%); }
+#to .map-view { position: absolute; inset: auto; width: 190%; height: 210%; left: -45%; top: calc(66% - 105%); transform-origin: 50% 50%; will-change: transform; background: transparent !important; }
+#to .horizon { display: none; }
+#to .stage::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 30%; z-index: 1; pointer-events: none;
+  background: linear-gradient(transparent, color-mix(in srgb, var(--accent) 12%, rgba(18,15,36,.55))); }
+/* 지도 요소는 옅은 실루엣으로: 길만 또렷하게 */
+#to .map-view rect[fill="url(#grid)"] { opacity: .35; }
+#to :is(.sc-bld0, .sc-bld1, .sc-bld2) { fill: rgba(255,255,255,.05); }
+#to .sc-green { fill: rgba(255,255,255,.035); }
+#to :is(.sc-tree0, .sc-tree1) { fill: rgba(255,255,255,.05); }
+#to :is(.sc-han, .sc-stream) { stroke: rgba(160,180,255,.14); }
+#to .sc-han-bank { stroke: rgba(160,180,255,.06); }
+#to .sc-lake { fill: rgba(160,180,255,.12); stroke: none; }
+#to :is(.sc-ripple, .sc-contour, .sc-peak, .sc-rail, .sc-tie, .sc-bridge) { opacity: .25; }
+#to .route-glow { stroke: var(--accent); opacity: .16 !important; animation: none !important; }
+#to .route-bg { stroke: rgba(255,255,255,.22); }
+#to .route-tick { stroke: rgba(18,15,36,.6); }
+#to .route-done { stroke: var(--accent); }
+#to :is(.mk-label, .poi-l, .poi-g) { display: none; }
+#to .poi { display: none; }
+#to :is(.mk-start, .mk-cp) { fill: rgba(255,255,255,.8); stroke: none; }
+#to .mini { top: 104px; right: 18px; width: 64px; height: 54px; background: none; border: 0; padding: 0; z-index: 6; opacity: .8; }
+#to .mini-route { stroke: rgba(255,255,255,.35); stroke-width: 1.5; }
+/* 노트: 작은 흰 점 + 키 컬러의 부드러운 빛. 홀드는 길 위의 반투명 띠 */
+.note-tap { fill: #fff; stroke: none; filter: drop-shadow(0 0 3px var(--accent)); }
+.note-tap.hold { fill: var(--accent); }
+.note-tap.late { fill: rgba(255,255,255,.25); filter: none; }
+.note-hold { fill: none; stroke: color-mix(in srgb, var(--accent) 40%, transparent); stroke-linecap: round; }
+.note-hold.on { stroke: color-mix(in srgb, var(--accent) 75%, transparent); }
+
+/* 러너와 판정 원: 가는 흰 타원 하나 */
+#to .beat-zone { top: 66%; z-index: 4; }
+#to .beat-zone::before { width: 6px; height: 6px; margin: -3px; background: #fff; box-shadow: 0 0 10px 2px var(--glow); }
+#to .ring { width: 92px; height: 92px; }
+#to .ring.target { border: 1.5px solid rgba(255,255,255,.75); transform: translate(-50%, -50%) scaleY(.56); box-shadow: 0 0 18px var(--glow), inset 0 0 12px color-mix(in srgb, var(--accent) 18%, transparent); }
+#to .ring.approach { display: none; }
+#to .ring.flash { border: 1px solid var(--accent); transform: translate(-50%, -50%) scaleY(.56); }
+#to .ring.flash.on { animation: flash4 .3s ease-out; }
+@keyframes flash4 { 0% { opacity: .8; transform: translate(-50%, -50%) scaleY(.56) scale(1); } 100% { opacity: 0; transform: translate(-50%, -50%) scaleY(.56) scale(1.18); } }
+#to .stage.hit .ring.target { animation: hit4 .22s ease-out; }
+@keyframes hit4 { 0% { border-color: var(--accent); box-shadow: 0 0 28px var(--accent); } 100% { border-color: rgba(255,255,255,.75); } }
+#to .hold-ring { width: 108px; height: 108px; transform: translate(-50%, -50%) scaleY(.56); }
+#to .hold-ring circle { stroke-width: 3; }
+#to .runner { opacity: .95; height: 26px; top: 66%; margin-top: 8px; color: #fff; --star: var(--accent); z-index: 5; filter: none; }
+#to .stage.fever .runner { color: #fff; }
+
+/* 맞힌 효과: 가는 링이 퍼지며 사라질 뿐 */
+.hit-fx { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
+.fx-ring { position: absolute; left: 0; top: 0; width: 92px; height: 92px; margin: -46px; border-radius: 50%; border: 1px solid rgba(255,255,255,.8); animation: fxring4 .55s cubic-bezier(.2,.7,.3,1) forwards; }
+.fx-ring.perfect, .fx-ring.hold { border-color: var(--accent); box-shadow: 0 0 16px var(--glow); }
+@keyframes fxring4 { 0% { opacity: 1; transform: scaleY(.56) scale(1); } 100% { opacity: 0; transform: scaleY(.56) scale(1.9); } }
+.fx-spark { display: none; }
+
+/* 판정 글자: 원 위, 가볍고 자간 넓은 대문자. 살짝 떠올랐다 사라진다 */
+#to .judge { top: auto !important; bottom: 46px; font-family: var(--cond); font-weight: 400; font-size: 13px; letter-spacing: .46em; text-indent: .46em;
+  color: #fff; -webkit-text-stroke: 0; text-shadow: 0 0 12px rgba(18,15,36,.8); transform: translate(-50%, 0); font-style: normal; }
+#to .judge.show { animation: judge4 .6s ease-out forwards; }
+@keyframes judge4 { 0% { opacity: 0; transform: translate(-50%, 6px); } 18% { opacity: 1; transform: translate(-50%, 0); } 70% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -8px); } }
+#to .judge.perfect, #to .judge.hold { color: var(--accent); font-size: 14px; text-shadow: 0 0 14px var(--glow); }
+#to .judge.good { color: rgba(255,255,255,.9); }
+#to .judge.miss { color: rgba(255,255,255,.4); }
+#to .judge.break { color: #ff8a9a; }
+#to .cue { top: auto; bottom: 74px; font-family: var(--cond); font-weight: 400; font-size: 10px; letter-spacing: .4em; text-indent: .4em; color: rgba(255,255,255,.8); -webkit-text-stroke: 0; }
+#to .cue b { font-size: 16px; font-weight: 400; letter-spacing: 0; margin-left: 6px; color: var(--accent); }
+
+/* 콤보: 위쪽 가운데, 가는 큰 숫자 */
+#to .combo { position: absolute; left: 50%; top: 25% !important; transform: translate(-50%, -50%); z-index: 5; display: flex; flex-direction: column; align-items: center; line-height: 1;
+  background: none !important; padding: 0 !important; font-size: inherit !important; color: #fff; text-shadow: none; pointer-events: none; }
+#to .combo[hidden] { display: none; }
+#to .combo b { font-family: var(--cond); font-weight: 400; font-size: 40px; letter-spacing: .04em; opacity: .9; }
+#to .combo small { font-family: var(--cond); font-weight: 400; font-size: 8px; letter-spacing: .5em; margin: 8px 0 0 .5em; opacity: .55; }
+#to .combo.pop b { animation: none; }
+#to .stage.fever .combo b { color: var(--accent); text-shadow: 0 0 18px var(--glow); }
+
+/* HUD: 작고 가벼운 숫자와 라벨 */
+#to .hud { position: absolute; left: 22px; right: 22px; top: calc(var(--nav-h) + env(safe-area-inset-top) + 14px); z-index: 7; align-items: flex-start; gap: 14px; }
+@media (min-width: 700px) { #to .hud { top: calc(var(--nav-h) + 44px); } }
+#to .hud-speed { display: flex; flex-direction: column; }
+#to .hud-speed span { font-size: 30px; font-weight: 400; color: #fff; letter-spacing: .02em; }
+#to .hud-speed small { margin: 6px 0 0; font-size: 8px; letter-spacing: .4em; color: rgba(255,255,255,.55); font-weight: 400; }
+#to .hud-terrain { align-self: flex-start; margin-top: 6px; background: none; color: var(--accent); border: 1px solid currentColor; font-weight: 400; font-size: 8px; letter-spacing: .3em; padding: 3px 8px 3px 10px; }
+#to .hud-terrain[data-t="up"] { color: #ff8a9a; } #to .hud-terrain[data-t="down"] { color: #9fe28a; background: none; }
+#to .hud-mix { align-self: flex-start; margin-top: 8px; }
+#to .hud-mix b { color: rgba(255,255,255,.55); font-weight: 400; font-size: 8px; letter-spacing: .4em; }
+#to .hud-mix i { width: 12px; height: 2px; border-radius: 0; background: rgba(255,255,255,.18); }
+#to .hud-mix i:nth-of-type(1) { background: #fff; }
+#to .hud-mix:is([data-tier="1"], [data-tier="2"]) i:nth-of-type(2), #to .hud-mix[data-tier="2"] i:nth-of-type(3) { background: var(--accent); box-shadow: 0 0 6px var(--accent); }
+#to .hud-mul { align-self: flex-start; margin-top: 4px; color: rgba(255,255,255,.7); background: none; border: 1px solid rgba(255,255,255,.3); font-weight: 400; font-size: 9px; letter-spacing: .1em; }
+#to .toast { top: 34%; left: 50%; transform: translate(-50%, -4px); background: none; color: rgba(255,255,255,.85); border: 0; border-radius: 0; padding: 0;
+  font-family: var(--cond); font-weight: 400; font-size: 9px; letter-spacing: .4em; z-index: 6; white-space: nowrap; }
+#to .toast.show { transform: translate(-50%, 0); }
+/* 아래: 가는 진행선과 선 아이콘 버튼 */
+#to .progress { position: absolute; left: 22px; right: 22px; bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 7; }
+#to .elev-bar { height: 22px; }
+#to .elev-bg { fill: rgba(255,255,255,.1); }
+#to .elev-fg { fill: color-mix(in srgb, var(--accent) 70%, transparent); }
+#to .elev-dot { stroke: #fff; stroke-width: 1.5; }
+#to .prog-km { font-weight: 400; font-size: 9px; letter-spacing: .14em; color: rgba(255,255,255,.7); }
+#to .ctl-row { left: 22px; right: 22px; bottom: calc(56px + env(safe-area-inset-bottom)); z-index: 7; }
+#to .bpm-ctl { background: none; border: 1px solid rgba(255,255,255,.35); padding: 2px; }
+#to .bpm-ctl button { width: 34px; height: 34px; background: none; color: #fff; font-weight: 300; font-size: 18px; }
+#to .bpm-ctl span { font-weight: 400; font-size: 8px; letter-spacing: .2em; color: rgba(255,255,255,.6); }
+#to .bpm-ctl b { color: #fff; font-weight: 400; font-size: 14px; letter-spacing: 0; }
+#to .play-btn { width: 44px; height: 44px; background: none; border: 1px solid rgba(255,255,255,.55); }
+#to .play-btn::before, #to .play-btn::after { top: 15px; width: 2px; height: 14px; background: #fff; border-radius: 0; }
+#to .play-btn::before { left: 17px; } #to .play-btn::after { right: 17px; }
+#to .play-btn.paused::before { left: 18px; top: 14px; border-width: 8px 0 8px 12px; border-color: transparent transparent transparent #fff; }
+#to .count { top: 38%; margin-top: 0; font-weight: 400; font-size: 54px; letter-spacing: .1em; color: #fff; -webkit-text-stroke: 0; text-shadow: 0 0 24px var(--glow); z-index: 6; }
+
+/* FEVER: 아래쪽 빛이 키 컬러로 차오른다 (테두리 없음) */
+#to .stage.fever { box-shadow: none !important; }
+#to .stage.fever::after { height: 45%; background: linear-gradient(transparent, color-mix(in srgb, var(--accent) 34%, transparent)); transition: height .6s; }
+#to .stage.fever .route-glow { opacity: .32 !important; }
+/* PERFECT 비네트: 화면 가장자리가 키 컬러로 부드럽게 번진다 */
+#to .vignette { z-index: 6; border-radius: 0; box-shadow: none;
+  background: radial-gradient(ellipse 80% 70% at 50% 55%, transparent 52%, color-mix(in srgb, var(--accent) 22%, transparent) 76%, color-mix(in srgb, var(--accent) 55%, transparent) 100%); }
+#to .vignette.on { animation: vig4 .5s ease-out; }
+@keyframes vig4 { 0% { opacity: 0; } 14% { opacity: 1; } 100% { opacity: 0; } }
+
+/* 출발 전 화면: 같은 그라디언트 위에 여백 많은 가운데 정렬 */
+#to .overlay { background: linear-gradient(180deg, rgba(18,15,36,.2), rgba(18,15,36,.78) 40%, rgba(18,15,36,.9)); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); gap: 0; padding: 0 36px; z-index: 8; }
+#to .ready-title { font-family: var(--sans) !important; font-weight: 300 !important; font-size: 26px !important; line-height: 1.4; letter-spacing: .02em; color: #fff; word-break: keep-all; }
+#to .ready-title small { display: block; margin-bottom: 16px; font-family: var(--cond); font-weight: 400; font-size: 9px; letter-spacing: .5em; text-indent: .5em; color: var(--accent); }
+#to .ready-track { margin-top: 14px; font-family: var(--sans); font-weight: 400; font-size: 12px; letter-spacing: .06em; color: rgba(255,255,255,.6); }
+#to .speed { margin-top: 44px; width: 100%; max-width: 280px; }
+#to .speed-opts { display: flex; justify-content: center; gap: 26px; }
+#to .speed-opts button { border: 0; background: none !important; padding: 6px 2px 8px; font-family: var(--cond); font-weight: 400; font-size: 13px; letter-spacing: .1em; color: rgba(255,255,255,.45); border-bottom: 1px solid transparent; border-radius: 0; }
+#to .speed-opts button[aria-checked="true"] { color: #fff; border-bottom-color: var(--accent); }
+#to .speed-note { margin-top: 16px; font-size: 11px; font-weight: 400; color: rgba(255,255,255,.55); letter-spacing: .02em; }
+#to .speed-note b { color: #fff; font-weight: 500; }
+#to #start-btn { margin-top: 40px; min-width: 0; width: 88px; height: 88px; border-radius: 50%; background: none !important; border: 1px solid rgba(255,255,255,.8) !important; color: #fff !important;
+  font-family: var(--sans); font-weight: 400; font-size: 13px; letter-spacing: .3em; text-indent: .3em; white-space: nowrap; padding: 0; box-shadow: 0 0 30px var(--glow), inset 0 0 20px color-mix(in srgb, var(--accent) 15%, transparent); }
+#to #start-btn:active { background: color-mix(in srgb, var(--accent) 20%, transparent) !important; }
+#to .howto-tip { margin-top: 26px; font-size: 10px; font-weight: 400; letter-spacing: .08em; color: rgba(255,255,255,.4); }
+@media (prefers-reduced-motion: reduce) { .fx-ring { display: none; } #to .judge.show { animation: none; opacity: 1; } }

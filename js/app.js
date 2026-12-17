@@ -59,6 +59,7 @@
   window.addEventListener('resize', fitDevice);
 
   const engine = new BeatEngine();
+  if (params.has('debug')) window.R2R = { engine };   // 테스트용
   let course = COURSES[0];
   let run = null;        // 진행 중인 게임 상태
   let result = null;     // 마지막 결과
@@ -79,17 +80,18 @@
       if (Math.abs(bgm.volume - target) < 0.06 || bgm.volume === before || ++n > 40) { bgm.volume = target; clearInterval(fadeTimer); then && then(); }
     }, 40);
   }
+  let endPending = false;   // 도착 직후 엔딩 곡을 준비하는 중
   let plMode = null;   // 플레이리스트: null(자동) | 'bgm' | 'off' | 트랙 id
   // 배경 음악을 틀어도 되는 화면인가 (재생 요청이 늦게 끝나도 다시 확인한다: 코스로 들어가는 탭이 음악을 켜던 문제)
   function bgmAllowed() {
     return musicOn && (!plMode || plMode === 'bgm') && document.body.dataset.screen !== 'to' && $('#music-sheet').hidden;
   }
   function musicPlay() {
-    if (!bgmAllowed()) return;
+    if (!bgmAllowed() || engine.song || endPending) return;     // 엔딩 곡(오디오 버퍼)이 나오는(나올) 중이면 그대로 둔다
     if (bgm.paused) { bgm.volume = 0; bgm.play().then(() => { if (bgmAllowed()) fadeTo(0.7); else bgmOff(); }).catch(() => {}); }
     else fadeTo(0.7);
   }
-  function musicStop() { if (!bgm.paused) fadeTo(0, () => bgm.pause()); }
+  function musicStop() { engine.stopSong(); if (!bgm.paused) fadeTo(0, () => bgm.pause()); }
   function syncMusicBtn() {
     const b = $('#music-btn');
     b.setAttribute('aria-pressed', String(musicOn));
@@ -112,6 +114,7 @@
   function go(id) {
     if (id === 'to' && !course) id = 'run';
     if (document.body.dataset.screen === 'to' && id !== 'to') stopRun();
+    if (id !== 'rave' && engine.song) engine.stopSong();
     if (id !== 'rave' && plMode) plStop();
     // RAVE 탭은 플레이리스트만. 레이브 패스(결과·입장권)는 코스를 완주한 직후 한 번만 나온다
     if (id === 'rave') {
@@ -324,25 +327,76 @@
     $('#music-open').addEventListener('click', openSheet);
   }
 
-  /* ---------- 2. 게임: 실제 경로 지도 ---------- */
+  /* ---------- 2. 게임: 실제 경로 지도 (2.5D) ----------
+   * 지도를 바닥처럼 눕히고(rotateX) 진행 방향이 늘 위로 가게 돌린다(rotateZ). 러너는 화면 아래쪽 66% 지점.
+   * 노트는 실제 길 위를 따라 러너 쪽으로 미끄러져 온다(한 박 = NOTE_GAP 미터), 판정 원도 바닥에 누운 타원 */
   const stage = $('#stage');
+  const M_PER_PX = 0.5;     // 지도 1px = 0.5m (러너 높이 기준)
+  const NOTE_GAP = 42;      // 노트 사이 간격(m) = 한 박
+  const NOTE_LOOK = 6;      // 몇 박 앞까지 보여 줄지
+  const TILT = 54;          // 바닥 기울기(도)
   let map = null;
-  function viewWidth() { return Math.max(stage.clientWidth * 0.5, 380); }   // 화면에 보이는 폭(미터)
   function setupMap() {
     const r = Route.make(course.route);
-    const u = viewWidth() / stage.clientWidth;
-    map = { r, face: -1, ...Route.draw($('#map-view'), $('#mini'), r, course, u) };
+    const u = M_PER_PX;
+    map = { r, face: -1, ang: null, ...Route.draw($('#map-view'), $('#mini'), r, course, u) };
+    // 노트 그리기용: 홀드 막대(경로를 대시로 잘라 쓴다) + 탭 노트 원
+    const NS = 'http://www.w3.org/2000/svg', g = document.createElementNS(NS, 'g');
+    g.setAttribute('class', 'notes');
+    map.cam.appendChild(g);
+    const mk = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); g.appendChild(e); return e; };
+    map.holds = Array.from({ length: 3 }, () => mk('path', { d: r.d, class: 'note-hold', 'stroke-width': 9, style: 'display:none' }));
+    map.taps = Array.from({ length: NOTE_LOOK + 3 }, () => mk('circle', { r: 5.5, class: 'note-tap', 'stroke-width': 0, style: 'display:none' }));
     drawMap(0);
   }
   function drawMap(f) {
     if (!map) return;
-    const p = Route.at(map.r, f);
-    const vw = viewWidth(), vh = vw * stage.clientHeight / stage.clientWidth;
-    $('#map-view').setAttribute('viewBox', `${p.x - vw / 2} ${p.y - vh / 2} ${vw} ${vh}`);
+    const mv = $('#map-view'), p = Route.at(map.r, f);
+    const vw = M_PER_PX * mv.clientWidth, vh = M_PER_PX * mv.clientHeight;
+    mv.setAttribute('viewBox', `${p.x - vw / 2} ${p.y - vh / 2} ${vw} ${vh}`);
     map.done.setAttribute('stroke-dashoffset', map.r.total * (1 - f));
     map.dot.setAttribute('cx', p.x); map.dot.setAttribute('cy', p.y);
-    map.face = p.dx > 0 ? -1 : 1;     // 피규어 원본이 왼쪽을 보므로 오른쪽으로 갈 땐 뒤집는다
-    document.documentElement.style.setProperty('--face', map.face);   // PC 배경 스티커도 같은 방향으로
+    // 진행 방향: 40m 앞 지점을 향해, 화면 위쪽이 되도록 돌린다(부드럽게 따라간다)
+    const q = Route.at(map.r, Math.min(1, f + 40 / map.r.total)), q0 = Route.at(map.r, Math.max(0, f - 10 / map.r.total));
+    const want = Math.atan2(q.x - q0.x, -(q.y - q0.y)) || 0;
+    if (map.ang === null) map.ang = want;
+    let d = want - map.ang; d = Math.atan2(Math.sin(d), Math.cos(d));
+    map.ang += d * 0.12;
+    mv.style.transform = `rotateX(${TILT}deg) rotateZ(${(-map.ang).toFixed(4)}rad)`;
+    map.face = 1;
+  }
+  /* 길 위의 노트: 앞으로 칠 박들을 길을 따라 놓는다. 친 노트는 지우고, 놓친 노트는 러너 뒤로 흘러가며 흐려진다 */
+  function drawNotes(at, cur) {
+    if (!map || !run) return;
+    const r = map.r, base = run.km / course.distanceKm * r.total;
+    let ti = 0, hi = 0;
+    for (let i = Math.max(engine.countIn, cur - 1); i <= cur + NOTE_LOOK && ti < map.taps.length; i++) {
+      const n = note(i);
+      if (n.type === 'rest') continue;
+      const tau = (engine.beatTime(i) - at) / engine.interval;
+      if (tau > NOTE_LOOK || tau < -0.6) continue;
+      const hitNow = run.judged.has(i);
+      const dist = base + tau * NOTE_GAP;
+      if (n.type === 'hold' && hi < map.holds.length) {
+        const holding = run.hold && run.hold.i === i;
+        const d1 = holding ? base : dist, d2 = Math.min(r.total, base + (tau + n.len) * NOTE_GAP);
+        if (d2 > d1 && (!hitNow || holding)) {
+          const h = map.holds[hi++];
+          h.style.display = '';
+          h.setAttribute('stroke-dasharray', `0 ${Math.max(0, d1).toFixed(1)} ${(d2 - Math.max(0, d1)).toFixed(1)} ${r.total * 3}`);
+          h.classList.toggle('on', !!holding);
+        }
+      }
+      if (hitNow || dist > r.total) continue;
+      const c = map.taps[ti++], pt = Route.at(r, dist / r.total);
+      c.style.display = '';
+      c.setAttribute('cx', pt.x.toFixed(1)); c.setAttribute('cy', pt.y.toFixed(1));
+      c.style.opacity = tau < 0 ? String(Math.max(0, 1 + tau * 1.6)) : tau > NOTE_LOOK - 1.5 ? String(Math.max(0, (NOTE_LOOK - tau) / 1.5)) : '1';
+      c.classList.toggle('hold', n.type === 'hold');
+      c.classList.toggle('late', tau < 0);
+    }
+    for (; ti < map.taps.length; ti++) map.taps[ti].style.display = 'none';
+    for (; hi < map.holds.length; hi++) map.holds[hi].style.display = 'none';
   }
   window.addEventListener('resize', () => { if (document.body.dataset.screen === 'to' && map) setupMap(); });
 
@@ -351,8 +405,8 @@
     const c = course;
     $('#to').dataset.course = c.id;
     $('#hud-mix').dataset.tier = '0'; $('#hud-mix').dataset.sec = 'INTRO'; $('#mix-sec').textContent = 'INTRO';
-    $('#ready-name').textContent = `${c.level} · ${c.name}`;
-    $('#ready-track').textContent = `${c.from} → ${c.to} · ${c.distanceKm.toFixed(1)}KM`;
+    $('#ready-name').innerHTML = `<small>${c.level}</small>${c.name}`;
+    $('#ready-track').textContent = `${c.from}  —  ${c.to}   ·   ${c.distanceKm.toFixed(1)} km`;
     $('#bpm-now').textContent = music().bpm;
     $('#paused').hidden = true;
     renderSpeed();
@@ -373,6 +427,7 @@
 
   function startRun() {
     engine.unlock();
+    engine.loadSong(bgm.getAttribute('src'));      // 엔딩 곡을 미리 풀어 둔다(도착하면 탭 없이 재생)
     // 엔딩 곡을 나중에(탭 없이) 틀 수 있도록, 출발 탭 안에서 오디오를 한 번 깨워 둔다(모바일 자동 재생 제한)
     if (bgm.paused) { bgm.muted = true; bgm.play().then(() => { if (document.body.dataset.screen === 'to') bgm.pause(); bgm.muted = false; }).catch(() => { bgm.muted = false; }); }
     $('#ready').hidden = true;
@@ -489,16 +544,39 @@
     }
     const hc = $('#hud-combo');
     hc.hidden = run.combo < 2;
-    hc.innerHTML = `${run.combo} <small>COMBO</small>`;
+    hc.innerHTML = `<b>${run.combo}</b><small>COMBO</small>`;
     hc.classList.remove('pop'); void hc.offsetWidth; hc.classList.add('pop');
     showJudge(label, k);
+    if (k === 'perfect' || k === 'good' || k === 'hold') burst(k);
+    if (k === 'perfect') vignette();
   }
+  // 판정 글자: 원 바로 위에 크게 튀어 올랐다 사라진다
   function showJudge(label, cls) {
     const j = $('#judge');
     j.textContent = label;
+    j.className = 'judge';
+    void j.offsetWidth;
     j.className = `judge show ${cls}`;
     clearTimeout(showJudge.t);
-    showJudge.t = setTimeout(() => (j.className = 'judge'), 380);
+    showJudge.t = setTimeout(() => (j.className = `judge ${cls}`), 520);
+  }
+  // 맞힌 자리에서 바닥 링이 퍼지고 불꽃 조각이 튄다 (PERFECT는 키 컬러, GOOD은 흰색)
+  function burst(k) {
+    if (reduceMotion) return;
+    const box = $('#hit-fx'), add = (tag, cls) => { const e = document.createElement(tag); e.className = cls; e.addEventListener('animationend', () => e.remove()); box.appendChild(e); return e; };
+    add('i', `fx-ring ${k}`);
+    const n = k === 'perfect' ? 8 : 5;
+    for (let s = 0; s < n; s++) {
+      const sp = add('b', `fx-spark ${k}`), ang = (s / n) * Math.PI * 2 + Math.random() * 0.5, d = 46 + Math.random() * 26;
+      sp.style.setProperty('--x', `${(Math.cos(ang) * d).toFixed(0)}px`);
+      sp.style.setProperty('--y', `${(Math.sin(ang) * d * 0.62 - 18).toFixed(0)}px`);
+    }
+  }
+  // PERFECT: 화면 가장자리가 코스 색(키 컬러)으로 번쩍
+  function vignette() {
+    if (reduceMotion) return;
+    const v = $('#vignette');
+    v.classList.remove('on'); void v.offsetWidth; v.classList.add('on');
   }
   function flash() {
     const f = $('#flash');
@@ -611,6 +689,7 @@
     el.style.transform = `translate(-50%,-50%) scale(${1 + p * 1.6})`;
     el.style.opacity = String(1 - p * 0.7);
     drawHoldCue(at);
+    drawNotes(at, cur);
   }
 
   /* 홀드 예고: 박에 맞춰 3·2·1, 홀드 박에서 HOLD! */
@@ -664,8 +743,18 @@
     if (musicOn) {
       plMode = null;
       clearInterval(fadeTimer);
-      bgm.muted = false; bgm.currentTime = 0; bgm.volume = 0;
-      bgm.play().then(() => setTimeout(() => fadeTo(0.75), 450)).catch(() => {});
+      bgm.pause();
+      // 휴대폰은 탭 없이 <audio>를 못 튼다 → 출발 탭에서 깨운 오디오 컨텍스트로 튼다. 버퍼가 아직이면 <audio>로 시도
+      endPending = true;
+      engine.loadSong(bgm.getAttribute('src')).then((buf) => {
+        endPending = false;
+        const scr = document.body.dataset.screen;
+        if (scr !== 'to' && scr !== 'rave') return;         // 그새 다른 화면으로 갔으면 틀지 않는다
+        if (!engine.playSong(buf, 0.75, 0.45)) {
+          bgm.muted = false; bgm.currentTime = 0; bgm.volume = 0;
+          bgm.play().then(() => setTimeout(() => fadeTo(0.75), 450)).catch(() => {});
+        }
+      });
     }
     const avg = run.speedTime / run.elapsed;
     const a = Math.round(acc * 100);
@@ -704,6 +793,7 @@
       ['게임 속도', `×${result.mul}<small> · ${clockShort(result.playSec)}</small>`]
     ].map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
     confetti();
+    if (musicOn) engine.applause(3, 2.6);       // 폭죽과 함께 박수 (엔딩 곡보다 약 10dB 작게 — 곡이 올라오기 전엔 또렷하고 곡 밑으로 잦아든다)
     requestAnimationFrame(syncNavBg);
     makeTicket();
   }
